@@ -97,6 +97,12 @@ Alertes SMS de masse par zone, flux pour les télévisions et radios, appli sur 
 - **Déploiement de test** : Vercel, sur la base Supabase « dev », non indexé par les moteurs de recherche (`SITE_INDEXABLE` absent ⇒ noindex partout).
 - **Rapports** en français.
 
+## Décisions validées (9 décembre 2026, fin d'étape 5)
+
+- **Direction artistique 2** (`design-v2/DESIGN.md`) appliquée à l'accueil, à la fiche et à l'aperçu WhatsApp ; l'étape 6 se construit dans ce style.
+- **Heure de disparition** : obligatoire, pas d'option « heure inconnue ».
+- **Écran d'accueil du formulaire** : le numéro de la police devient un bouton d'appel de taille moyenne (pas un lien dans le texte).
+
 ## Choix techniques (proposés à l'étape 1)
 
 - **URL sans préfixe de langue** (pas de `/fr/...`) pour garder des liens courts à partager. Le fichier `src/proxy.ts` réécrit en interne vers `src/app/[lang]/...` selon le cookie `langue` ; seules les langues de `ACTIVE_LOCALES` sont servies.
