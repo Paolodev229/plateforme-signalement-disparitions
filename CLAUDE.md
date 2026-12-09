@@ -52,13 +52,9 @@ Espaces internes (peuvent être plus classiques, ordinateur et mobile) :
 6. Modération : file des signalements, retirer et bannir, garder en ligne, transmettre à l'INF.
 7. Commissariat : demandes de vérification de sa zone, cases de contrôle, bouton « Valider (badge Vérifié) ».
 
-## Design (éviter l'effet « fait par une IA »)
+## Design
 
-- Pas de dégradés, pas de violet, pas d'emoji, pas de cartes génériques avec ombres partout, pas d'illustrations 3D.
-- S'inspirer des **avis de recherche imprimés** que les gens connaissent déjà : fond clair, nom en grand, photo nette, bandeau de couleur franche, informations en blocs lisibles.
-- Palette : fond blanc cassé (#F6F5F2), texte presque noir (#16181D), orange brûlé pour l'alerte et l'action (#C2410C), vert pour « retrouvé » (#15803D), bleu pour « vérifié police » (#1D4ED8). Contrastes conformes WCAG AA.
-- Typographie très lisible : Atkinson Hyperlegible ou Inter pour le texte, Space Grotesk pour les titres. Polices hébergées localement.
-- Icônes simples au trait (Lucide), toujours accompagnées d'un mot.
+La direction artistique est décrite dans **`design-v2/DESIGN.md`** (direction 2 : chaleureuse, photo d'abord, couleurs du Bénin), avec les maquettes de référence dans `design-v2/maquettes/`. Ce fichier remplace l'ancienne partie Design (affiche orange, Space Grotesk). Les tokens correspondants sont dans `src/app/globals.css` ; les titres utilisent Bricolage Grotesque 800 seule, le texte Atkinson Hyperlegible.
 
 ## Façon de travailler
 
@@ -105,7 +101,7 @@ Alertes SMS de masse par zone, flux pour les télévisions et radios, appli sur 
 
 - **URL sans préfixe de langue** (pas de `/fr/...`) pour garder des liens courts à partager. Le fichier `src/proxy.ts` réécrit en interne vers `src/app/[lang]/...` selon le cookie `langue` ; seules les langues de `ACTIVE_LOCALES` sont servies.
 - **Fichiers de langue** dans `src/i18n/messages/` (`fr.json` est la référence ; `fon.json` et `yo.json` reprennent le français pour toute clé absente).
-- **Tokens de design** dans `src/app/globals.css` (`@theme`) : la palette par défaut de Tailwind, les ombres et les tailles de texte sous 16 px sont supprimées pour qu'on ne puisse pas s'en servir par erreur.
+- **Tokens de design** dans `src/app/globals.css` (`@theme`) : ceux de `design-v2/DESIGN.md`. La palette par défaut de Tailwind et ses ombres sont supprimées pour qu'on ne puisse pas s'en servir par erreur ; `text-sm` (14 px) est réservé au texte secondaire et `text-xs` (12 px) aux libellés de la barre du bas.
 - **Données** : `avis` ne contient que des données publiables ; le lien avec le déclarant est dans `avis_prive`. Les changements d'état (retrouvé, vérification, retrait, bannissement) passent par des fonctions RPC (`publier_avis`, `marquer_retrouve`, `demander_verification`, `valider_verification`, `refuser_verification`, `retirer_avis`, `remettre_en_ligne`, `bannir`, `traiter_signalement`) qui vérifient le rôle et écrivent le `journal`.
 - **Droits** : tout est fermé par défaut (aucun droit automatique sur les nouvelles tables). Chaque nouvelle table ou fonction donne ses droits explicitement, et chaque nouvelle fonction fait `revoke … from public, anon`. Toute nouvelle règle d'accès s'accompagne de tests dans `supabase/tests/acces.sql` (`npm run db:test`).
 - **Clients Supabase** : `createPublicClient` (sans cookies) pour les pages publiques, `createClient` de `server.ts` pour la personne connectée, `createAdminClient` jamais pour répondre à un visiteur.

@@ -8,8 +8,8 @@ export function BientotDisponible({ t, retour, libelleRetour }: { t: Dictionary;
   return (
     <>
       <Entete t={t} />
-      <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8">
-        <Hammer aria-hidden="true" className="size-10 text-encre-douce" />
+      <main className="mx-auto flex max-w-xl flex-col gap-4 px-5 py-8">
+        <Hammer aria-hidden="true" className="size-10 text-gris" />
         <h1 className="text-3xl">{t.bientot.titre}</h1>
         <p className="text-lg">{t.bientot.texte}</p>
         <ActionLink href={retour} icon={ArrowLeft} variant="secondaire">

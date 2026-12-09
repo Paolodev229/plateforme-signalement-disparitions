@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, CircleCheck, Clock, Flag, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, Clock, Flag, MapPin, MessageCircle, Share, ShieldCheck } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
 import { Avertissement } from "@/components/Avertissement";
-import { Badge } from "@/components/Badge";
-import { Entete } from "@/components/Entete";
+import { BadgeVerifie } from "@/components/BadgeVerifie";
 import { PhotoAvis } from "@/components/PhotoAvis";
+import { SignatureDrapeau } from "@/components/SignatureDrapeau";
+import { TempsRelatif } from "@/components/TempsRelatif";
 import { Urgence } from "@/components/Urgence";
 import { OG_LOCALE, isActiveLocale, type Locale } from "@/i18n/config";
 import { format, getDictionary, type Dictionary } from "@/i18n/get-dictionary";
@@ -83,14 +84,7 @@ export default async function PageAvis({ params }: PageProps<"/[lang]/a/[code]">
   const [t, avis, numeros] = await Promise.all([getDictionary(lang), avisParCode(ref), numerosUrgence()]);
   if (!avis) notFound();
 
-  return (
-    <>
-      <Entete t={t} />
-      <main className="mx-auto max-w-xl pb-8">
-        <ContenuFiche avis={avis} t={t} lang={lang} numeros={numeros} />
-      </main>
-    </>
-  );
+  return <ContenuFiche avis={avis} t={t} lang={lang} numeros={numeros} />;
 }
 
 function ContenuFiche({
@@ -120,118 +114,163 @@ function ContenuFiche({
         commune: avis.commune_nom!,
         url,
       });
+  const lienWhatsapp = `https://wa.me/?text=${encodeURIComponent(texteDePartage)}`;
 
   return (
-    <article className="flex flex-col">
-      {/* Bandeau de l'affiche */}
-      <p
-        className={`px-4 py-2 font-titre text-2xl font-bold uppercase tracking-wide text-blanc ${
-          retrouve ? "bg-retrouve" : "bg-alerte"
-        }`}
-      >
-        {statut}
-      </p>
-
-      <div className="flex flex-col gap-5 px-4 pt-5">
-        <div className="flex flex-col items-center gap-4">
-          <PhotoAvis chemin={avis.photo_path} nom={nom} libelleSansPhoto={t.fiche.pasDePhoto} taille="grande" />
-          <div className="w-full">
-            <h1 className="text-4xl">{nom}</h1>
-            <p className="mt-1 text-xl">{ageTexte}</p>
-          </div>
+    <main className="mx-auto max-w-xl pb-32">
+      <article className="flex flex-col">
+        {/* Photo en haut, boutons ronds et pastille de statut */}
+        <div className="relative">
+          <PhotoAvis chemin={avis.photo_path} nom={nom} libelleSansPhoto={t.fiche.pasDePhoto} taille="bandeau" />
+          <Link
+            href="/"
+            aria-label={t.fiche.retour}
+            className="absolute top-4 left-4 flex size-11 items-center justify-center rounded-full bg-surface"
+          >
+            <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={2.4} />
+          </Link>
+          <a
+            href={lienWhatsapp}
+            aria-label={t.fiche.partagerWhatsapp}
+            className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-full bg-surface"
+          >
+            <Share aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
+          </a>
+          <p
+            className={`absolute bottom-11 left-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold text-surface ${
+              retrouve ? "bg-vert" : "bg-rouge"
+            }`}
+          >
+            <span aria-hidden="true" className="size-2 rounded-full bg-surface" />
+            {retrouve ? (
+              statut
+            ) : (
+              <TempsRelatif
+                iso={avis.disparu_le!}
+                modele={t.duree.rechercheDepuis[g]}
+                unites={t.duree}
+                texteServeur={statut}
+              />
+            )}
+          </p>
         </div>
 
-        {retrouve && (
-          <p className="flex gap-3 border-2 border-retrouve bg-retrouve-pale p-3 text-lg font-bold">
-            <CircleCheck aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-retrouve" />
-            {format(t.fiche.retrouveMessage[g], { nom, date: dateCourte(avis.retrouve_le!, lang) })}
-          </p>
-        )}
+        {/* Volet crème qui chevauche la photo */}
+        <div className="relative -mt-8 flex flex-col gap-4 rounded-t-2xl bg-fond px-5 pt-3.5">
+          <SignatureDrapeau className="self-center" />
 
-        <section className="flex flex-col items-start gap-2">
-          <h2 className="sr-only">{t.fiche.confiance}</h2>
-          <Confiance avis={avis} t={t} lang={lang} />
-        </section>
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="text-3xl">{nom}</h1>
+              <span className="whitespace-nowrap pt-1.5 text-sm text-gris">{avis.code}</span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-encre-douce">{ageTexte}</span>
+              {avis.confiance === "verifie_police" && <BadgeVerifie libelle={t.confiance.verifie_police} />}
+            </div>
+          </div>
 
+          {retrouve && (
+            <p className="flex gap-3 rounded-lg bg-vert-teinte p-4 text-vert-fonce">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-vert">
+                <Check aria-hidden="true" className="size-5 text-surface" strokeWidth={2.6} />
+              </span>
+              <span className="font-bold">
+                {format(t.fiche.retrouveMessage[g], { nom, date: dateCourte(avis.retrouve_le!, lang) })}
+              </span>
+            </p>
+          )}
 
-        <section className="flex flex-col gap-2 border-2 border-encre bg-blanc p-4">
-          <h2 className="text-xl">{t.fiche.vuPourLaDerniereFois[g]}</h2>
-          <p className="flex gap-2 text-lg">
-            <MapPin aria-hidden="true" className="mt-1 size-5 shrink-0" />
-            <span>
-              <strong className="block">{avis.lieu_texte}</strong>
-              {avis.commune_nom}, {avis.departement_nom}
-            </span>
-          </p>
-          <p className="flex gap-2 text-lg">
-            <Clock aria-hidden="true" className="mt-1 size-5 shrink-0" />
-            <span>
-              {format(t.fiche.le, { date: dateLongue(avis.disparu_le!, lang) })}, {heure(avis.disparu_le!, lang)}
-            </span>
-          </p>
-        </section>
-
-        {(avis.description || avis.description_audio_path) && (
-          <section className="flex flex-col gap-2 border-2 border-encre bg-blanc p-4">
-            <h2 className="text-xl">{t.fiche.description}</h2>
-            {avis.description && <p className="whitespace-pre-line text-lg">{avis.description}</p>}
-            {avis.description_audio_path && (
-              <div className="flex flex-col gap-1">
-                <p className="font-bold">{t.fiche.ecouterMessage}</p>
-                <audio controls preload="none" src={urlMedia(avis.description_audio_path)} className="w-full" />
+          <div className="flex flex-col gap-2.5">
+            {/* Vu pour la dernière fois */}
+            <section className="flex items-center gap-3 rounded-md bg-surface p-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-rouge-teinte">
+                <MapPin aria-hidden="true" className="size-5 text-rouge" strokeWidth={2.2} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-texte text-sm font-normal tracking-normal text-gris">{t.fiche.vuPourLaDerniereFois[g]}</h2>
+                <p className="font-bold">{avis.lieu_texte}</p>
+                <p className="text-sm text-encre-douce">
+                  {avis.commune_nom}, {avis.departement_nom}
+                </p>
+                <p className="text-sm text-encre-douce">
+                  {format(t.fiche.quand, { date: dateLongue(avis.disparu_le!, lang), heure: heure(avis.disparu_le!, lang) })}
+                </p>
               </div>
+            </section>
+
+            {(avis.description || avis.description_audio_path) && (
+              <section className="flex flex-col gap-1 rounded-md bg-surface p-3.5">
+                <h2 className="font-texte text-sm font-normal tracking-normal text-gris">{t.fiche.description}</h2>
+                {avis.description && <p className="whitespace-pre-line font-bold leading-snug">{avis.description}</p>}
+                {avis.description_audio_path && (
+                  <div className="mt-1 flex flex-col gap-1">
+                    <p className="text-sm font-bold">{t.fiche.ecouterMessage}</p>
+                    <audio controls preload="none" src={urlMedia(avis.description_audio_path)} className="w-full" />
+                  </div>
+                )}
+              </section>
             )}
-          </section>
-        )}
 
-        <Avertissement titre={t.avertissement.arnaque} detail={t.avertissement.arnaqueDetail} />
+            <section className="flex flex-col items-start gap-1 rounded-md bg-surface p-3.5">
+              <h2 className="font-texte text-sm font-normal tracking-normal text-gris">{t.fiche.confiance}</h2>
+              <Confiance avis={avis} t={t} lang={lang} />
+            </section>
+          </div>
 
-        {!retrouve && (
-          <div className="flex flex-col gap-2">
-            <p>{t.fiche.aideTemoin}</p>
-            <ActionLink href={`/a/${avis.code}/information`} icon={MessageCircle}>
+          <Avertissement titre={t.avertissement.court} detail={t.avertissement.courtSuite} />
+
+          {!retrouve && <p className="text-encre-douce">{t.fiche.aideTemoin}</p>}
+
+          <Urgence
+            t={t}
+            police={numeros.police}
+            brigadeMineurs={avis.age != null && avis.age < 18 ? numeros.brigadeMineurs : null}
+            recherche={!retrouve}
+          />
+
+          <div className="flex flex-col gap-1 border-t border-trait pt-4 text-sm text-gris">
+            <p>{format(t.fiche.reference, { code: avis.code! })}</p>
+            <p>{format(t.fiche.publieLe, { date: dateCourte(avis.created_at!, lang) })}</p>
+          </div>
+
+          <div className="flex flex-col">
+            <Link
+              href={`/a/${avis.code}/signaler`}
+              prefetch={false}
+              className="inline-flex min-h-tap items-center gap-2 font-bold text-encre underline underline-offset-4"
+            >
+              <Flag aria-hidden="true" className="size-5" />
+              {t.actions.signalerAvis}
+            </Link>
+            <Link href="/" className="inline-flex min-h-tap items-center gap-2 font-bold text-encre underline underline-offset-4">
+              <ArrowLeft aria-hidden="true" className="size-5" />
+              {t.actions.tousLesAvis}
+            </Link>
+          </div>
+        </div>
+      </article>
+
+      {/* Barre du bas fixe : Partager et J'ai une information */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-trait bg-fond">
+        <div className="mx-auto flex max-w-xl gap-2.5 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <ActionLink href={lienWhatsapp} icon={Share} variant="partage" prefetch={false} compact className="flex-1">
+            {t.fiche.partager}
+          </ActionLink>
+          {!retrouve && (
+            <ActionLink
+              href={`/a/${avis.code}/information`}
+              icon={MessageCircle}
+              variant="sombre"
+              prefetch={false}
+              compact className="flex-[1.6]"
+            >
               {t.actions.jaiUneInformation}
             </ActionLink>
-          </div>
-        )}
-
-        <Urgence
-          t={t}
-          police={numeros.police}
-          brigadeMineurs={avis.age != null && avis.age < 18 ? numeros.brigadeMineurs : null}
-          recherche={!retrouve}
-        />
-
-        <ActionLink
-          href={`https://wa.me/?text=${encodeURIComponent(texteDePartage)}`}
-          icon={Share2}
-          variant="whatsapp"
-          prefetch={false}
-        >
-          {t.actions.partagerWhatsapp}
-        </ActionLink>
-
-        <div className="flex flex-col gap-1 border-t-2 border-trait pt-4 text-encre-douce">
-          <p className="font-bold text-encre">{format(t.fiche.reference, { code: avis.code! })}</p>
-          <p>{format(t.fiche.publieLe, { date: dateCourte(avis.created_at!, lang) })}</p>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <Link
-            href={`/a/${avis.code}/signaler`}
-            prefetch={false}
-            className="inline-flex min-h-tap items-center gap-2 font-bold text-encre underline"
-          >
-            <Flag aria-hidden="true" className="size-5" />
-            {t.actions.signalerAvis}
-          </Link>
-          <Link href="/" className="inline-flex min-h-tap items-center gap-2 font-bold text-encre underline">
-            <ArrowLeft aria-hidden="true" className="size-5" />
-            {t.actions.tousLesAvis}
-          </Link>
+          )}
         </div>
       </div>
-    </article>
+    </main>
   );
 }
 
@@ -241,8 +280,8 @@ function Confiance({ avis, t, lang }: { avis: AvisAffiche; t: Dictionary; lang: 
     case "verifie_police":
       return (
         <>
-          <Badge icon={BadgeCheck} tone="police">{t.confiance.verifie_police}</Badge>
-          <p>
+          <BadgeVerifie libelle={t.confiance.verifie_police} />
+          <p className="text-sm text-encre-douce">
             {format(t.confianceDetail.verifie_police, {
               commissariat: minusculeInitiale(commissariat),
               date: dateCourte(avis.verifie_le!, lang),
@@ -253,24 +292,27 @@ function Confiance({ avis, t, lang }: { avis: AvisAffiche; t: Dictionary; lang: 
     case "verification_demandee":
       return (
         <>
-          <Badge icon={Clock} tone="neutre">{t.confiance.verification_demandee}</Badge>
-          <p>{format(t.confianceDetail.verification_demandee, { commissariat: minusculeInitiale(commissariat) })}</p>
+          <p className="flex items-center gap-1.5 font-bold">
+            <Clock aria-hidden="true" className="size-4 shrink-0" />
+            {t.confiance.verification_demandee}
+          </p>
+          <p className="text-sm text-encre-douce">
+            {format(t.confianceDetail.verification_demandee, { commissariat: minusculeInitiale(commissariat) })}
+          </p>
         </>
       );
-    case "confirme":
+    default: {
+      const niveau = avis.confiance === "confirme" ? "confirme" : "proche";
       return (
         <>
-          <Badge icon={ShieldCheck} tone="neutre">{t.confiance.confirme}</Badge>
-          <p>{t.confianceDetail.confirme}</p>
+          <p className="flex items-center gap-1.5 font-bold">
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+            {t.confiance[niveau]}
+          </p>
+          <p className="text-sm text-encre-douce">{t.confianceDetail[niveau]}</p>
         </>
       );
-    default:
-      return (
-        <>
-          <Badge icon={ShieldCheck} tone="neutre">{t.confiance.proche}</Badge>
-          <p>{t.confianceDetail.proche}</p>
-        </>
-      );
+    }
   }
 }
 

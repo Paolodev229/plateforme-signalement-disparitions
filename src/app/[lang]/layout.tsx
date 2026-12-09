@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ACTIVE_LOCALES, HTML_LANG, OG_LOCALE, isActiveLocale } from "@/i18n/config";
 import { SITE_INDEXABLE, urlSite } from "@/lib/site";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { atkinson, spaceGrotesk } from "../fonts";
+import { classesPolices } from "../fonts";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 }
 
 export const viewport: Viewport = {
-  themeColor: "#c2410c",
+  themeColor: "#fff8f1",
   width: "device-width",
   initialScale: 1,
 };
@@ -38,7 +38,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isActiveLocale(lang)) notFound();
 
   return (
-    <html lang={HTML_LANG[lang]} className={`${atkinson.variable} ${spaceGrotesk.variable}`}>
+    <html lang={HTML_LANG[lang]} className={classesPolices}>
       <body>{children}</body>
     </html>
   );

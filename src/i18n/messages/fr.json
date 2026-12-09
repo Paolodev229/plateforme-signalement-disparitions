@@ -56,10 +56,12 @@
   },
   "avertissement": {
     "arnaque": "Ne payez jamais personne qui prétend avoir des nouvelles.",
-    "arnaqueDetail": "Si quelqu'un vous demande de l'argent, signalez cet avis."
+    "arnaqueDetail": "Si quelqu'un vous demande de l'argent, signalez cet avis.",
+    "court": "Ne payez jamais",
+    "courtSuite": "quelqu'un qui dit avoir des nouvelles. On vous demande de l'argent ? Signalez cet avis."
   },
   "accueil": {
-    "titre": "Personnes disparues",
+    "titre": "Aidons-les à rentrer chez eux.",
     "intro": "Avis publiés par les familles. Si vous avez vu une de ces personnes, ouvrez son avis.",
     "rechercheLabel": "Chercher un nom, une commune ou un quartier",
     "recherchePlaceholder": "Ex. : Mariam",
@@ -70,7 +72,25 @@
     "aucunRetrouve": "Aucune personne retrouvée pour le moment.",
     "aucunResultat": "Aucun avis ne correspond à « {q} ».",
     "effacerRecherche": "Voir tous les avis",
-    "resultatsPour": "Résultats pour « {q} »"
+    "resultatsPour": "Résultats pour « {q} »",
+    "alerte": "Alerte",
+    "alerteEnfant": "Alerte enfant",
+    "jaiUneInfo": "J'ai une info",
+    "partager": "Partager",
+    "listeTitre": "Avis en cours",
+    "listeRetrouves": "Personnes retrouvées",
+    "bonneNouvelle": {
+      "feminin": "{nom}, {age}, est rentrée chez elle.",
+      "masculin": "{nom}, {age}, est rentré chez lui.",
+      "inconnu": "{nom}, {age}, est rentré(e) chez soi."
+    },
+    "bonneNouvelleDetail": "Merci à toutes les personnes qui ont partagé son avis.",
+    "vuLe": {
+      "feminin": "Vue le {date}",
+      "masculin": "Vu le {date}",
+      "inconnu": "Vu(e) le {date}"
+    },
+    "vers": "vers {heure}"
   },
   "carte": {
     "disparuLe": {
@@ -103,7 +123,11 @@
     "aideTemoin": "Vous avez vu cette personne ? Envoyez votre information : la famille la recevra. Votre numéro ne lui est pas montré.",
     "reference": "Référence de l'avis : {code}",
     "publieLe": "Avis publié le {date}",
-    "confiance": "Niveau de confiance"
+    "confiance": "Niveau de confiance",
+    "retour": "Retour",
+    "partager": "Partager",
+    "partagerWhatsapp": "Partager sur WhatsApp",
+    "quand": "{date}, vers {heure}"
   },
   "partage": {
     "recherche": {
@@ -128,8 +152,8 @@
   "urgence": {
     "titre": "Vous voyez cette personne en ce moment ?",
     "texte": "Appelez tout de suite :",
-    "police": "Police : {numero}",
-    "brigadeMineurs": "Brigade des mineurs : {numero}",
+    "police": "Police : {numero}",
+    "brigadeMineurs": "Brigade des mineurs : {numero}",
     "titreGeneral": "Numéros d'urgence"
   },
   "apercu": {
@@ -310,5 +334,25 @@
       "telephoneInvalide": "Ce numéro n'est pas valide. Il doit avoir 10 chiffres et commencer par 01.",
       "codeInvalide": "Ce code n'est pas le bon. Vérifiez le SMS et réessayez."
     }
+  },
+  "duree": {
+    "ilYa": "il y a {duree}",
+    "depuis": "Depuis {duree}",
+    "minutes": "{n} min",
+    "heures": "{n} h",
+    "jours": "{n} j",
+    "rechercheDepuis": {
+      "feminin": "Recherchée depuis {duree}",
+      "masculin": "Recherché depuis {duree}",
+      "inconnu": "Recherché(e) depuis {duree}"
+    }
+  },
+  "navigation": {
+    "titre": "Navigation principale",
+    "accueil": "Accueil",
+    "chercher": "Chercher",
+    "signaler": "Signaler",
+    "mesAvis": "Mes avis",
+    "aide": "Aide"
   }
 }

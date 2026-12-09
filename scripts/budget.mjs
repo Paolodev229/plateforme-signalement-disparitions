@@ -42,8 +42,12 @@ async function mesurer(chemin) {
     const contenu = await telecharger(f);
     t.css += brotli(contenu);
     const urlCss = new URL(f, BASE);
+    // Une police limitée à d'autres alphabets (unicode-range sans le latin de base, ex. les
+    // lettres yoruba et fon) n'est téléchargée que si la page en contient : on ne la compte pas.
+    const blocs = contenu.toString("utf8").match(/@font-face\s*{[^}]*}/g) ?? [];
+    const utiles = blocs.filter((b) => !/unicode-range/.test(b) || /U\+0+-/i.test(b)).join("\n");
     polices = polices.concat(
-      ressources(contenu.toString("utf8"), /url\(["']?([^)"']+\.woff2)["']?\)/g).map((r) => new URL(r, urlCss).pathname),
+      ressources(utiles, /url\(["']?([^)"']+\.woff2)["']?\)/g).map((r) => new URL(r, urlCss).pathname),
     );
   }
   for (const f of uniques(polices)) t.polices += (await telecharger(f)).length;

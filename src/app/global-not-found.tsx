@@ -4,7 +4,7 @@ import { ActionLink } from "@/components/ActionLink";
 import { Entete } from "@/components/Entete";
 import { DEFAULT_LOCALE, HTML_LANG } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { atkinson, spaceGrotesk } from "./fonts";
+import { classesPolices } from "./fonts";
 import "./globals.css";
 
 /**
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GlobalNotFound() {
   const t = await getDictionary(DEFAULT_LOCALE);
   return (
-    <html lang={HTML_LANG[DEFAULT_LOCALE]} className={`${atkinson.variable} ${spaceGrotesk.variable}`}>
+    <html lang={HTML_LANG[DEFAULT_LOCALE]} className={classesPolices}>
       <body>
         <Entete t={t} />
         <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8">

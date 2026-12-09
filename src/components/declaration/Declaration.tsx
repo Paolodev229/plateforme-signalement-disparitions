@@ -175,7 +175,7 @@ export function Declaration({
         <Ecran question={t.debut.titre} focusTitre={false}>
           <p className="text-lg">{t.debut.texte}</p>
           <p className="text-lg">{t.debut.preparez}</p>
-          <p className="flex gap-3 border-l-4 border-alerte bg-alerte-pale px-3 py-2 text-lg">
+          <p className="flex gap-3 border-l-4 border-rouge bg-rouge-teinte px-3 py-2 text-lg">
             <Phone aria-hidden="true" className="mt-1 size-5 shrink-0" />
             <span>
               {t.debut.urgence.split("{numero}")[0]}
@@ -344,16 +344,16 @@ export function Declaration({
       });
       return (
         <Ecran question={t.fin.titre}>
-          <CircleCheck aria-hidden="true" className="size-12 text-retrouve" />
-          <p className="border-l-4 border-police bg-police-pale px-3 py-2 text-lg">{t.fin.test}</p>
+          <CircleCheck aria-hidden="true" className="size-12 text-vert" />
+          <p className="border-l-4 border-encre bg-surface px-3 py-2 text-lg">{t.fin.test}</p>
           <p className="text-lg">{remplir(t.fin.lien, { url: exemple })}</p>
           <div className="flex flex-col gap-2">
             <p className="font-bold">{t.fin.partage}</p>
-            <p className="border-2 border-trait bg-blanc p-3">{message}</p>
+            <p className="border-2 border-trait bg-surface p-3">{message}</p>
           </div>
           <Link
             href="/"
-            className="inline-flex min-h-tap w-full items-center justify-center gap-3 rounded-md border-2 border-encre bg-blanc px-5 py-3 text-lg font-bold no-underline hover:bg-papier"
+            className="inline-flex min-h-tap w-full items-center justify-center gap-3 rounded-md border-2 border-encre bg-surface px-5 py-3 text-lg font-bold no-underline hover:bg-fond"
           >
             <House aria-hidden="true" className="size-6" strokeWidth={2.25} />
             <span>{t.fin.accueil}</span>
@@ -646,7 +646,7 @@ function EcranTelephone({ t, commun, valeur, onValide, erreurTexte }: PropsSaisi
       focusTitre={false}
     >
       <div className="flex items-stretch gap-2">
-        <span className="flex items-center rounded-md border-2 border-trait bg-papier px-3 text-lg font-bold" aria-hidden="true">
+        <span className="flex items-center rounded-md border-2 border-trait bg-fond px-3 text-lg font-bold" aria-hidden="true">
           {t.telephone.indicatif}
         </span>
         <input
@@ -693,7 +693,7 @@ function EcranCode({
       erreur={erreurTexte(champ.erreur)}
       focusTitre={false}
     >
-      <p className="border-l-4 border-police bg-police-pale px-3 py-2 text-lg">{remplir(t.code.test, { code: CODE_DE_TEST })}</p>
+      <p className="border-l-4 border-encre bg-surface px-3 py-2 text-lg">{remplir(t.code.test, { code: CODE_DE_TEST })}</p>
       <input
         id="code"
         autoFocus
@@ -782,12 +782,12 @@ function Recapitulatif({
 
   return (
     <Ecran question={t.recap.titre} aide={t.recap.texte} libelleRetour={t.retour} onRetour={onRetour} onSuivant={onValide} libelleSuivant={t.recap.toutEstBon} iconeSuivant={Check}>
-      <dl className="flex flex-col border-2 border-encre bg-blanc">
+      <dl className="flex flex-col border-2 border-encre bg-surface">
         {lignes.map((l) => (
           <div key={l.cle} className="flex flex-col gap-1 border-b border-trait p-3 last:border-b-0">
             <div className="flex items-center justify-between gap-3">
               <dt className="font-bold text-encre-douce">{l.titre}</dt>
-              <button type="button" onClick={() => onModifier(l.cle)} className="min-h-tap px-2 font-bold text-alerte-fonce underline underline-offset-4">
+              <button type="button" onClick={() => onModifier(l.cle)} className="min-h-tap px-2 font-bold text-rouge-fonce underline underline-offset-4">
                 {t.modifier}
               </button>
             </div>

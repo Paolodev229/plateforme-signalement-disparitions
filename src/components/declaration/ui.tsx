@@ -14,12 +14,12 @@ type Variante = "principal" | "secondaire" | "choix" | "discret";
 
 const STYLES: Record<Variante, string> = {
   principal:
-    "justify-center bg-alerte text-blanc hover:bg-alerte-fonce active:bg-alerte-fonce",
+    "justify-center bg-rouge text-surface hover:bg-rouge-fonce active:bg-rouge-fonce",
   secondaire:
-    "justify-center border-2 border-encre bg-blanc text-encre hover:bg-papier",
+    "justify-center border-2 border-encre bg-surface text-encre hover:bg-fond",
   // Grande réponse à toucher (une option parmi plusieurs).
   choix:
-    "justify-start border-2 border-encre bg-blanc text-left text-encre hover:bg-papier aria-pressed:border-alerte aria-pressed:bg-alerte-pale",
+    "justify-start border-2 border-encre bg-surface text-left text-encre hover:bg-fond aria-pressed:border-rouge aria-pressed:bg-rouge-teinte",
   discret: "justify-center text-encre underline underline-offset-4",
 };
 
@@ -65,7 +65,7 @@ export function MessageErreur({
     <p
       id={id}
       role="alert"
-      className="border-l-4 border-alerte bg-alerte-pale px-3 py-2 font-bold text-alerte-fonce"
+      className="border-l-4 border-rouge bg-rouge-teinte px-3 py-2 font-bold text-rouge-fonce"
     >
       {children}
     </p>
@@ -175,7 +175,7 @@ export function useAdresseFichier(fichier: Blob | null) {
 }
 
 export const champTexte =
-  "min-h-tap w-full rounded-md border-2 border-encre bg-blanc px-4 py-3 text-lg aria-invalid:border-alerte";
+  "min-h-tap w-full rounded-md border-2 border-encre bg-surface px-4 py-3 text-lg aria-invalid:border-rouge";
 
 /** « {n} ans » → « 4 ans ». */
 export const remplir = (

@@ -73,9 +73,9 @@ export function EnregistreurVocal({
 
   if (etat === "enregistrement") {
     return (
-      <div className="flex flex-col gap-3 border-2 border-alerte bg-alerte-pale p-4">
-        <p role="status" className="flex items-center gap-3 text-lg font-bold text-alerte-fonce">
-          <span aria-hidden="true" className="size-3 animate-pulse rounded-full bg-alerte" />
+      <div className="flex flex-col gap-3 border-2 border-rouge bg-rouge-teinte p-4">
+        <p role="status" className="flex items-center gap-3 text-lg font-bold text-rouge-fonce">
+          <span aria-hidden="true" className="size-3 animate-pulse rounded-full bg-rouge" />
           {remplir(t.enCours, { duree: `${duree(secondes)} / ${duree(LIMITES.audioMaxSecondes)}` })}
         </p>
         <Bouton icone={Square} onClick={arreter}>
