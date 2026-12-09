@@ -8,19 +8,22 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { ArrowLeft, ArrowRight, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleAlert, type LucideIcon } from "lucide-react";
 
-type Variante = "principal" | "secondaire" | "choix" | "discret";
+type Variante = "principal" | "secondaire" | "choix" | "discret" | "vocal" | "blanc" | "voile";
 
 const STYLES: Record<Variante, string> = {
-  principal:
-    "justify-center bg-rouge text-surface hover:bg-rouge-fonce active:bg-rouge-fonce",
-  secondaire:
-    "justify-center border-2 border-encre bg-surface text-encre hover:bg-fond",
-  // Grande réponse à toucher (une option parmi plusieurs).
+  principal: "min-h-bouton justify-center bg-rouge text-surface hover:bg-rouge-fonce active:bg-rouge-fonce",
+  secondaire: "justify-center border-2 border-trait bg-surface text-encre hover:border-encre",
+  // Grande case à toucher (une réponse parmi plusieurs) : bordure encre et coche quand elle est choisie.
   choix:
-    "justify-start border-2 border-encre bg-surface text-left text-encre hover:bg-fond aria-pressed:border-rouge aria-pressed:bg-rouge-teinte",
+    "group min-h-choix justify-between border-2 border-transparent bg-surface text-left text-encre hover:border-trait aria-pressed:border-encre",
   discret: "justify-center text-encre underline underline-offset-4",
+  // « Répondre par un message vocal » : bordure pointillée.
+  vocal: "justify-center border-2 border-dashed border-[#e3d6c6] text-base text-encre-douce hover:border-encre-douce",
+  // Sur fond encre (écran de confirmation).
+  blanc: "min-h-bouton justify-center bg-surface text-encre",
+  voile: "justify-center bg-surface/12 text-base text-surface",
 };
 
 /** Bouton avec icône ET mot (règle du brief). */
@@ -40,16 +43,18 @@ export function Bouton({
     <button
       type={type}
       {...props}
-      className={`inline-flex min-h-tap w-full items-center gap-3 rounded-md px-5 py-3 text-lg font-bold disabled:opacity-60 ${STYLES[variante]} ${className}`}
+      className={`inline-flex min-h-tap w-full items-center gap-3 rounded-md px-5 py-3 text-lg leading-tight font-bold disabled:opacity-60 ${STYLES[variante]} ${className}`}
     >
-      {Icone && (
-        <Icone
+      {Icone && <Icone aria-hidden="true" className="size-6 shrink-0" strokeWidth={2.25} />}
+      <span className={variante === "choix" ? "flex-1" : undefined}>{children}</span>
+      {variante === "choix" && (
+        <span
           aria-hidden="true"
-          className="size-6 shrink-0"
-          strokeWidth={2.25}
-        />
+          className="hidden size-6 shrink-0 items-center justify-center rounded-full bg-encre group-aria-pressed:flex"
+        >
+          <Check className="size-3.5 text-surface" strokeWidth={3.5} />
+        </span>
       )}
-      <span>{children}</span>
     </button>
   );
 }
@@ -65,9 +70,10 @@ export function MessageErreur({
     <p
       id={id}
       role="alert"
-      className="border-l-4 border-rouge bg-rouge-teinte px-3 py-2 font-bold text-rouge-fonce"
+      className="flex gap-2.5 rounded-md bg-rouge-teinte px-4 py-3 font-bold text-rouge-fonce"
     >
-      {children}
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={2.4} />
+      <span>{children}</span>
     </p>
   );
 }
@@ -80,6 +86,7 @@ export function Ecran({
   question,
   idChamp,
   aide,
+  surtitre,
   progression,
   libelleRetour,
   onRetour,
@@ -88,13 +95,16 @@ export function Ecran({
   iconeSuivant = ArrowRight,
   erreur,
   focusTitre = true,
+  occupe = false,
   children,
 }: {
   question: string;
   /** Si la question est l'étiquette d'un champ unique. */
   idChamp?: string;
   aide?: ReactNode;
-  progression?: string;
+  /** Prénom de la personne, rappelé en petit au-dessus de la question. */
+  surtitre?: string;
+  progression?: { n: number; total: number; libelle: string };
   libelleRetour?: string;
   onRetour?: () => void;
   /** Absent : pas de bouton « Continuer » (les réponses font avancer). */
@@ -103,6 +113,8 @@ export function Ecran({
   iconeSuivant?: LucideIcon;
   erreur?: string | null;
   focusTitre?: boolean;
+  /** Envoi en cours : le bouton « Continuer » est désactivé. */
+  occupe?: boolean;
   children?: ReactNode;
 }) {
   const titre = useRef<HTMLHeadingElement>(null);
@@ -119,44 +131,42 @@ export function Ecran({
   return (
     <form onSubmit={soumettre} noValidate className="flex flex-col gap-5">
       {(onRetour || progression) && (
-        <div className="flex min-h-tap items-center justify-between gap-3">
-          {onRetour ? (
-            <button
-              type="button"
-              onClick={onRetour}
-              className="inline-flex min-h-tap items-center gap-2 pr-3 font-bold"
-            >
-              <ArrowLeft
-                aria-hidden="true"
-                className="size-6"
-                strokeWidth={2.25}
-              />
-              <span>{libelleRetour}</span>
-            </button>
-          ) : (
-            <span />
-          )}
+        <div className="flex flex-col gap-3">
+          <div className="flex min-h-tap items-center justify-between gap-3">
+            {onRetour ? (
+              <button type="button" onClick={onRetour} className="inline-flex min-h-tap items-center gap-2 rounded-full bg-surface pr-4 pl-3 font-bold">
+                <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={2.4} />
+                <span>{libelleRetour}</span>
+              </button>
+            ) : (
+              <span />
+            )}
+            {progression && <span className="text-sm font-bold text-gris">{progression.libelle}</span>}
+          </div>
           {progression && (
-            <span className="text-encre-douce">{progression}</span>
+            <div aria-hidden="true" className="flex gap-1">
+              {Array.from({ length: progression.total }, (_, i) => (
+                <span key={i} className={`h-1.5 flex-1 rounded-full ${i < progression.n ? "bg-rouge" : "bg-trait"}`} />
+              ))}
+            </div>
           )}
         </div>
       )}
 
-      <h1
-        ref={titre}
-        tabIndex={-1}
-        className="text-2xl leading-tight outline-none sm:text-3xl"
-      >
-        {idChamp ? <label htmlFor={idChamp}>{question}</label> : question}
-      </h1>
-      {aide && <div className="text-lg text-encre-douce">{aide}</div>}
+      <div className="flex flex-col gap-2 pt-2">
+        {surtitre && <p className="text-sm font-bold text-rouge">{surtitre}</p>}
+        <h1 ref={titre} tabIndex={-1} className="text-3xl outline-none">
+          {idChamp ? <label htmlFor={idChamp}>{question}</label> : question}
+        </h1>
+        {aide && <div className="text-gris">{aide}</div>}
+      </div>
 
       {children}
 
       {erreur && <MessageErreur id="erreur">{erreur}</MessageErreur>}
 
       {onSuivant && (
-        <Bouton type="submit" icone={iconeSuivant}>
+        <Bouton type="submit" icone={iconeSuivant} disabled={occupe}>
           {libelleSuivant}
         </Bouton>
       )}
@@ -175,7 +185,7 @@ export function useAdresseFichier(fichier: Blob | null) {
 }
 
 export const champTexte =
-  "min-h-tap w-full rounded-md border-2 border-encre bg-surface px-4 py-3 text-lg aria-invalid:border-rouge";
+  "min-h-bouton w-full rounded-md border-2 border-trait bg-surface px-4 py-3 text-lg placeholder:text-gris focus:border-encre aria-invalid:border-rouge";
 
 /** « {n} ans » → « 4 ans ». */
 export const remplir = (

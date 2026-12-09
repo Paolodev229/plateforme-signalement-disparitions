@@ -73,7 +73,7 @@ export function EnregistreurVocal({
 
   if (etat === "enregistrement") {
     return (
-      <div className="flex flex-col gap-3 border-2 border-rouge bg-rouge-teinte p-4">
+      <div className="flex flex-col gap-3 rounded-md bg-rouge-teinte p-4">
         <p role="status" className="flex items-center gap-3 text-lg font-bold text-rouge-fonce">
           <span aria-hidden="true" className="size-3 animate-pulse rounded-full bg-rouge" />
           {remplir(t.enCours, { duree: `${duree(secondes)} / ${duree(LIMITES.audioMaxSecondes)}` })}
@@ -102,10 +102,10 @@ export function EnregistreurVocal({
         </>
       ) : (
         <>
-          <Bouton icone={Mic} variante="secondaire" onClick={demarrer} disabled={etat === "demande"}>
+          <Bouton icone={Mic} variante="vocal" onClick={demarrer} disabled={etat === "demande"}>
             {t.vocal}
           </Bouton>
-          <p className="text-encre-douce">{t.vocalAide}</p>
+          <p className="text-sm text-gris">{t.vocalAide}</p>
         </>
       )}
     </div>

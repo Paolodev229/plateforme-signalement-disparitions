@@ -58,21 +58,21 @@
     "arnaque": "Ne payez jamais personne qui prétend avoir des nouvelles.",
     "arnaqueDetail": "Si quelqu'un vous demande de l'argent, signalez cet avis.",
     "court": "Ne payez jamais",
-    "courtSuite": "quelqu'un qui dit avoir des nouvelles. On vous demande de l'argent ? Signalez cet avis."
+    "courtSuite": "quelqu'un qui dit avoir des nouvelles. On vous demande de l'argent ? Signalez cet avis."
   },
   "accueil": {
     "titre": "Aidons-les à rentrer chez eux.",
     "intro": "Avis publiés par les familles. Si vous avez vu une de ces personnes, ouvrez son avis.",
     "rechercheLabel": "Chercher un nom, une commune ou un quartier",
-    "recherchePlaceholder": "Ex. : Mariam",
+    "recherchePlaceholder": "Ex. : Mariam",
     "ongletRecherches": "Recherchés",
     "ongletRetrouves": "Retrouvés",
     "chargement": "Chargement des avis…",
     "aucunAvis": "Aucun avis pour le moment.",
     "aucunRetrouve": "Aucune personne retrouvée pour le moment.",
-    "aucunResultat": "Aucun avis ne correspond à « {q} ».",
+    "aucunResultat": "Aucun avis ne correspond à « {q} ».",
     "effacerRecherche": "Voir tous les avis",
-    "resultatsPour": "Résultats pour « {q} »",
+    "resultatsPour": "Résultats pour « {q} »",
     "alerte": "Alerte",
     "alerteEnfant": "Alerte enfant",
     "jaiUneInfo": "J'ai une info",
@@ -105,7 +105,7 @@
     }
   },
   "fiche": {
-    "titreMeta": "{statut} : {nom}",
+    "titreMeta": "{statut} : {nom}",
     "pasDePhoto": "Pas de photo",
     "vuPourLaDerniereFois": {
       "feminin": "Vue pour la dernière fois",
@@ -116,12 +116,12 @@
     "description": "Description",
     "ecouterMessage": "Écouter le message de la famille",
     "retrouveMessage": {
-      "feminin": "Bonne nouvelle : {nom} a été retrouvée le {date}. Merci à toutes les personnes qui ont partagé l'avis.",
-      "masculin": "Bonne nouvelle : {nom} a été retrouvé le {date}. Merci à toutes les personnes qui ont partagé l'avis.",
-      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e) le {date}. Merci à toutes les personnes qui ont partagé l'avis."
+      "feminin": "Bonne nouvelle : {nom} a été retrouvée le {date}. Merci à toutes les personnes qui ont partagé l'avis.",
+      "masculin": "Bonne nouvelle : {nom} a été retrouvé le {date}. Merci à toutes les personnes qui ont partagé l'avis.",
+      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e) le {date}. Merci à toutes les personnes qui ont partagé l'avis."
     },
-    "aideTemoin": "Vous avez vu cette personne ? Envoyez votre information : la famille la recevra. Votre numéro ne lui est pas montré.",
-    "reference": "Référence de l'avis : {code}",
+    "aideTemoin": "Vous avez vu cette personne ? Envoyez votre information : la famille la recevra. Votre numéro ne lui est pas montré.",
+    "reference": "Référence de l'avis : {code}",
     "publieLe": "Avis publié le {date}",
     "confiance": "Niveau de confiance",
     "retour": "Retour",
@@ -131,14 +131,14 @@
   },
   "partage": {
     "recherche": {
-      "feminin": "AVIS DE RECHERCHE — {nom}, {age}, disparue le {date} à {commune}. Si vous l'avez vue, ouvrez l'avis : {url}",
-      "masculin": "AVIS DE RECHERCHE — {nom}, {age}, disparu le {date} à {commune}. Si vous l'avez vu, ouvrez l'avis : {url}",
-      "inconnu": "AVIS DE RECHERCHE — {nom}, {age}, disparu(e) le {date} à {commune}. Si vous l'avez vu(e), ouvrez l'avis : {url}"
+      "feminin": "AVIS DE RECHERCHE — {nom}, {age}, disparue le {date} à {commune}. Si vous l'avez vue, ouvrez l'avis : {url}",
+      "masculin": "AVIS DE RECHERCHE — {nom}, {age}, disparu le {date} à {commune}. Si vous l'avez vu, ouvrez l'avis : {url}",
+      "inconnu": "AVIS DE RECHERCHE — {nom}, {age}, disparu(e) le {date} à {commune}. Si vous l'avez vu(e), ouvrez l'avis : {url}"
     },
     "retrouve": {
-      "feminin": "Bonne nouvelle : {nom} a été retrouvée. Merci pour vos partages. {url}",
-      "masculin": "Bonne nouvelle : {nom} a été retrouvé. Merci pour vos partages. {url}",
-      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e). Merci pour vos partages. {url}"
+      "feminin": "Bonne nouvelle : {nom} a été retrouvée. Merci pour vos partages. {url}",
+      "masculin": "Bonne nouvelle : {nom} a été retrouvé. Merci pour vos partages. {url}",
+      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e). Merci pour vos partages. {url}"
     }
   },
   "bientot": {
@@ -150,14 +150,14 @@
     "texte": "Cette page ou cet avis n'existe pas, ou n'est plus en ligne. Vérifiez la référence (par exemple BJ-0418) ou consultez la liste des avis."
   },
   "urgence": {
-    "titre": "Vous voyez cette personne en ce moment ?",
-    "texte": "Appelez tout de suite :",
+    "titre": "Vous voyez cette personne en ce moment ?",
+    "texte": "Appelez tout de suite :",
     "police": "Police : {numero}",
     "brigadeMineurs": "Brigade des mineurs : {numero}",
     "titreGeneral": "Numéros d'urgence"
   },
   "apercu": {
-    "alt": "Avis : {nom}, {age}, {lieu}",
+    "alt": "Avis : {nom}, {age}, {lieu}",
     "disparuLe": {
       "feminin": "Disparue le {date}",
       "masculin": "Disparu le {date}",
@@ -169,19 +169,19 @@
       "inconnu": "Retrouvé(e) le {date}"
     },
     "appel": {
-      "feminin": "Vous l'avez vue ? Ouvrez l'avis.",
-      "masculin": "Vous l'avez vu ? Ouvrez l'avis.",
-      "inconnu": "Vous l'avez vu(e) ? Ouvrez l'avis."
+      "feminin": "Vous l'avez vue ? Ouvrez l'avis.",
+      "masculin": "Vous l'avez vu ? Ouvrez l'avis.",
+      "inconnu": "Vous l'avez vu(e) ? Ouvrez l'avis."
     },
     "descriptionRecherche": {
-      "feminin": "{age} · {commune}. Disparue le {date}. Vous l'avez vue ? Ouvrez l'avis pour envoyer une information.",
-      "masculin": "{age} · {commune}. Disparu le {date}. Vous l'avez vu ? Ouvrez l'avis pour envoyer une information.",
-      "inconnu": "{age} · {commune}. Disparu(e) le {date}. Vous l'avez vu(e) ? Ouvrez l'avis pour envoyer une information."
+      "feminin": "{age} · {commune}. Disparue le {date}. Vous l'avez vue ? Ouvrez l'avis pour envoyer une information.",
+      "masculin": "{age} · {commune}. Disparu le {date}. Vous l'avez vu ? Ouvrez l'avis pour envoyer une information.",
+      "inconnu": "{age} · {commune}. Disparu(e) le {date}. Vous l'avez vu(e) ? Ouvrez l'avis pour envoyer une information."
     },
     "descriptionRetrouve": {
-      "feminin": "Bonne nouvelle : {nom} a été retrouvée. Merci pour vos partages.",
-      "masculin": "Bonne nouvelle : {nom} a été retrouvé. Merci pour vos partages.",
-      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e). Merci pour vos partages."
+      "feminin": "Bonne nouvelle : {nom} a été retrouvée. Merci pour vos partages.",
+      "masculin": "Bonne nouvelle : {nom} a été retrouvé. Merci pour vos partages.",
+      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e). Merci pour vos partages."
     }
   },
   "declaration": {
@@ -194,29 +194,30 @@
       "titre": "Signaler une disparition",
       "texte": "Nous allons vous poser quelques questions, une à la fois. Cela prend environ 5 minutes.",
       "preparez": "Si possible, ayez sous la main une photo récente de la personne.",
-      "urgence": "Si la personne est en danger en ce moment, appelez d'abord la police : {numero}.",
+      "urgence": "Si la personne est en danger en ce moment, appelez d'abord la police.",
       "commencer": "Commencer",
       "reprendre": "Reprendre ma déclaration",
       "recommencer": "Tout effacer et recommencer",
-      "brouillon": "Vous avez une déclaration commencée sur ce téléphone."
+      "brouillon": "Vous avez une déclaration commencée sur ce téléphone.",
+      "appeler": "Appeler la police : {numero}"
     },
     "nom": {
-      "question": "Quel est le nom de la personne disparue ?",
+      "question": "Quel est le nom de la personne disparue ?",
       "aide": "Prénom et nom, comme ses proches l'appellent."
     },
     "age": {
-      "question": "Quel âge a la personne ?",
+      "question": "Quel âge a la personne ?",
       "aide": "En années. Si vous ne savez pas exactement, donnez un âge approximatif.",
       "unite": "ans",
       "inconnu": "Je ne connais pas son âge"
     },
     "sexe": {
-      "question": "Est-ce une fille ou un garçon, une femme ou un homme ?",
+      "question": "Est-ce une fille ou un garçon, une femme ou un homme ?",
       "feminin": "Fille ou femme",
       "masculin": "Garçon ou homme"
     },
     "photo": {
-      "question": "Avez-vous une photo récente de la personne ?",
+      "question": "Avez-vous une photo récente de la personne ?",
       "aide": "Une photo où l'on voit bien son visage. Elle sera visible par tous sur l'avis.",
       "prendre": "Prendre une photo",
       "choisir": "Choisir une photo",
@@ -229,18 +230,18 @@
       "poids": "Photo prête ({poids})"
     },
     "commune": {
-      "question": "Dans quelle commune la personne a été vue pour la dernière fois ?",
+      "question": "Dans quelle commune la personne a été vue pour la dernière fois ?",
       "chercher": "Tapez le début du nom de la commune",
       "aucune": "Aucune commune ne correspond. Vérifiez l'orthographe.",
-      "choisie": "Commune choisie : {commune}"
+      "choisie": "Commune choisie : {commune}"
     },
     "lieu": {
-      "question": "À quel endroit exactement ?",
+      "question": "À quel endroit exactement ?",
       "aide": "Quartier, marché, école, carrefour, arrêt de zémidjan…",
-      "exemple": "Ex. : marché de Zogbo, près de la mosquée"
+      "exemple": "Ex. : marché de Zogbo, près de la mosquée"
     },
     "date": {
-      "question": "Quel jour la personne a été vue pour la dernière fois ?",
+      "question": "Quel jour la personne a été vue pour la dernière fois ?",
       "aujourdhui": "Aujourd'hui",
       "hier": "Hier",
       "avantHier": "Avant-hier",
@@ -248,19 +249,19 @@
       "choisir": "Choisissez la date"
     },
     "heure": {
-      "question": "Vers quelle heure ?",
+      "question": "Vers quelle heure ?",
       "aide": "Même approximative. Par exemple 7 h 30 pour le matin."
     },
     "description": {
       "question": "Décrivez la personne et les circonstances",
       "aide": "Ses vêtements, sa taille, un signe particulier, ce qui s'est passé. Vous pouvez écrire ou parler.",
       "ecrire": "Écrire",
-      "placeholder": "Ex. : robe jaune, sandales bleues, cicatrice au menton. Elle allait chercher de l'eau.",
+      "placeholder": "Ex. : robe jaune, sandales bleues, cicatrice au menton. Elle allait chercher de l'eau.",
       "ou": "ou",
       "vocal": "Enregistrer un message vocal",
       "vocalAide": "Parlez lentement, 2 minutes au maximum.",
       "arreter": "Arrêter l'enregistrement",
-      "enCours": "Enregistrement en cours : {duree}",
+      "enCours": "Enregistrement en cours : {duree}",
       "ecouter": "Votre message vocal",
       "refaire": "Recommencer le message",
       "supprimer": "Supprimer le message",
@@ -269,7 +270,7 @@
       "caracteres": "{n} / {max} caractères"
     },
     "lien": {
-      "question": "Quel est votre lien avec la personne ?",
+      "question": "Quel est votre lien avec la personne ?",
       "aide": "Cette information n'est pas affichée sur l'avis.",
       "parent": "Je suis son père ou sa mère",
       "enfant": "Je suis son enfant",
@@ -282,7 +283,7 @@
     },
     "recap": {
       "titre": "Vérifiez l'avis avant de continuer",
-      "texte": "Voici ce qui sera affiché. Touchez « Modifier » pour corriger une réponse.",
+      "texte": "Voici ce qui sera affiché. Touchez « Modifier » pour corriger une réponse.",
       "nom": "Nom",
       "age": "Âge",
       "sexe": "Sexe",
@@ -294,28 +295,47 @@
       "messageVocal": "Message vocal enregistré",
       "sansPhoto": "Pas de photo",
       "avecPhoto": "Photo ajoutée",
-      "toutEstBon": "Tout est correct"
+      "toutEstBon": "Tout est correct",
+      "pret": "Prêt à publier l'avis"
     },
     "telephone": {
-      "question": "Quel est votre numéro de téléphone ?",
+      "question": "Quel est votre numéro de téléphone ?",
       "aide": "Vous allez recevoir un code par SMS. Votre numéro n'est jamais affiché sur l'avis.",
       "indicatif": "+229",
       "exemple": "01 97 12 34 56",
-      "recevoir": "Recevoir le code"
+      "recevoir": "Recevoir le code",
+      "envoi": "Envoi du code…"
     },
     "code": {
       "question": "Tapez le code reçu par SMS",
       "aide": "Le code a été envoyé au {telephone}.",
-      "test": "Version de test : aucun SMS n'est envoyé. Tapez le code {code}.",
-      "valider": "Publier l'avis"
+      "valider": "Publier l'avis",
+      "verification": "Vérification du code…",
+      "envoiFichiers": "Envoi de la photo et du message…",
+      "publication": "Publication de l'avis…",
+      "renvoyer": "Renvoyer le code",
+      "renvoyerDans": "Nouveau code possible dans {n} s",
+      "renvoye": "Un nouveau code a été envoyé.",
+      "autreNumero": "Changer de numéro",
+      "dejaConnecte": "Ce numéro est déjà confirmé sur ce téléphone.",
+      "reessayer": "Réessayer la publication"
     },
     "fin": {
-      "titre": "Votre avis est prêt",
-      "test": "Version de test : l'avis n'a pas été publié. Dans la vraie version, il sera en ligne tout de suite et vous recevrez son lien à partager.",
-      "lien": "Le lien de l'avis ressemblera à : {url}",
-      "partage": "Message qui sera partagé sur WhatsApp :",
+      "titre": "L'avis {de}{prenom} est en ligne.",
+      "important": "Les premières heures comptent le plus.",
+      "texte": "Envoyez-le maintenant à vos contacts et dans vos groupes.",
+      "etiquette": "Avis de recherche",
+      "whatsapp": "Envoyer sur WhatsApp",
+      "copier": "Copier le lien",
+      "copie": "Lien copié",
+      "autres": "Autres applis",
+      "plainteTitre": "Vous avez porté plainte ?",
+      "plainteTexte": "Bientôt, depuis « Mes avis », vous pourrez demander la vérification par la police : l'avis recevra le badge « Vérifié par la police ».",
+      "voir": "Voir l'avis",
       "accueil": "Retour à l'accueil",
-      "nouvelle": "Faire une autre déclaration"
+      "nouvelle": "Faire une autre déclaration",
+      "de": "de ",
+      "deVoyelle": "d'"
     },
     "erreurs": {
       "nomCourt": "Écrivez le nom de la personne (au moins 2 lettres).",
@@ -331,8 +351,17 @@
       "heureFuture": "Cette heure n'est pas encore passée. Vérifiez l'heure.",
       "descriptionManquante": "Écrivez une description ou enregistrez un message vocal.",
       "descriptionLongue": "La description est trop longue (2000 caractères au maximum).",
-      "telephoneInvalide": "Ce numéro n'est pas valide. Il doit avoir 10 chiffres et commencer par 01.",
-      "codeInvalide": "Ce code n'est pas le bon. Vérifiez le SMS et réessayez."
+      "telephoneInvalide": "Ce numéro n'est pas valide. Il doit avoir 10 chiffres et commencer par 01."
+    },
+    "envoi": {
+      "smsIndisponible": "Le SMS n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+      "smsTropTot": "Un code vient d'être envoyé. Attendez une minute avant d'en demander un autre.",
+      "codeInvalide": "Ce code n'est pas le bon ou il a expiré. Vérifiez le SMS, ou demandez un nouveau code.",
+      "limiteJour": "Vous avez atteint le nombre maximal d'avis pour aujourd'hui avec ce numéro. Réessayez demain. En cas d'urgence, appelez la police : {numero}.",
+      "compteBloque": "Ce numéro ne peut plus publier d'avis : il a été bloqué par l'équipe de modération.",
+      "fichierManquant": "La photo ou le message vocal n'est pas arrivé. Réessayez.",
+      "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez : votre déclaration est gardée sur ce téléphone.",
+      "inconnue": "Un problème est survenu. Réessayez dans un instant."
     }
   },
   "duree": {

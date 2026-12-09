@@ -63,10 +63,10 @@ export function ChoixCommune({
               type="button"
               onClick={() => onChoix(c.id)}
               aria-pressed={c.id === choisie}
-              className="flex min-h-tap w-full flex-col items-start rounded-md border-2 border-encre bg-surface px-4 py-2 text-left hover:bg-fond aria-pressed:border-rouge aria-pressed:bg-rouge-teinte"
+              className="flex min-h-tap w-full flex-col items-start rounded-md border-2 border-transparent bg-surface px-4 py-2.5 text-left hover:border-trait aria-pressed:border-encre"
             >
               <span className="text-lg font-bold">{c.nom}</span>
-              <span className="text-encre-douce">{c.departementNom}</span>
+              <span className="text-sm text-gris">{c.departementNom}</span>
             </button>
           </li>
         ))}

@@ -220,7 +220,7 @@ begin
   perform pg_temp.verifier(null, 'ne modifie pas les paramètres',
     'update public.parametres set valeur = ''"999"'' where cle = ''numero_police''', 'erreur:42501');
   perform pg_temp.verifier(null, 'ne lit pas la file des fichiers', 'select count(*) from public.taches_fichiers', 'erreur:42501');
-  perform pg_temp.verifier('moderatrice', 'lit tous les paramètres', 'select count(*) from public.parametres', '3');
+  perform pg_temp.verifier('moderatrice', 'lit tous les paramètres', 'select count(*) from public.parametres', '4');
   perform pg_temp.verifier('moderatrice', 'ne lit pas la file des fichiers (tâche serveur seulement)',
     'select count(*) from public.taches_fichiers', 'erreur:42501');
   perform pg_temp.verifier('temoin', 'un nouvel avis est « signalé par un proche »',
@@ -280,6 +280,30 @@ begin
          coalesce(round(extract(epoch from (a_faire_le - now())) / 86400)::text, 'aucune'),
          round(extract(epoch from (a_faire_le - now())) / 86400) = 7
   from public.taches_fichiers where avis_id = 'a0000000-0000-4000-8000-000000000006' and tache = 'retirer_photo_retrouve';
+end;
+$$;
+
+-- Limite d'avis par numéro et par jour (jour du Bénin).
+do $$
+declare
+  publier constant text := $q$ select public.publier_avis('Test Personne', 20::smallint, 'feminin', 'Devant l''église',
+    'littoral', (select id from public.communes where nom = 'Cotonou'), now() - interval '2 hours', 'parent',
+    'Robe verte', null, null) $q$;
+begin
+  update public.avis_prive set declarant_id = (select id from acteurs where nom = 'temoin'), created_at = now()
+   where avis_id = 'a0000000-0000-4000-8000-000000000001';
+  update public.parametres set valeur = '1' where cle = 'limite_avis_par_jour';
+  perform pg_temp.verifier('temoin', 'limite atteinte : avis refusé', publier, 'erreur:53400');
+  update public.parametres set valeur = '2' where cle = 'limite_avis_par_jour';
+  perform pg_temp.verifier('temoin', 'sous la limite : avis publié', publier, 'lignes:1');
+  update public.avis_prive set created_at = now() - interval '1 day' where avis_id = 'a0000000-0000-4000-8000-000000000001';
+  update public.parametres set valeur = '1' where cle = 'limite_avis_par_jour';
+  perform pg_temp.verifier('temoin', 'les avis de la veille ne comptent pas', publier, 'lignes:1');
+  perform pg_temp.verifier('temoin', 'photo absente du stockage refusée',
+    replace(publier, 'null, null)', 'null, ' || quote_literal((select id from acteurs where nom = 'temoin') || '/b/photo.jpg') || ')'),
+    'erreur:P0002');
+  perform pg_temp.verifier('temoin', 'ne lit pas la limite (paramètre interne)',
+    'select count(*) from public.parametres where cle = ''limite_avis_par_jour''', '0');
 end;
 $$;
 

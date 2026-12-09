@@ -48,8 +48,8 @@ export function ChampPhoto({ t, photo, onPhoto }: { t: Textes; photo: Blob | nul
       {photo && apercu && etat !== "preparation" && (
         <figure className="flex flex-col gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- photo locale, pas encore envoyée */}
-          <img src={apercu} alt={t.apercu} className="aspect-[4/5] w-full max-w-60 border-2 border-encre object-cover" />
-          <figcaption className="text-encre-douce">{remplir(t.poids, { poids: poidsLisible(photo.size) })}</figcaption>
+          <img src={apercu} alt={t.apercu} className="aspect-[4/5] w-full max-w-60 rounded-lg object-cover" />
+          <figcaption className="text-sm text-gris">{remplir(t.poids, { poids: poidsLisible(photo.size) })}</figcaption>
         </figure>
       )}
 

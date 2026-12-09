@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
-import { CalendarDays, Check, CircleCheck, House, MessageSquare, Phone, Play, RotateCcw, Send } from "lucide-react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CalendarDays, MessageSquare, Phone, Play, RotateCcw, Send } from "lucide-react";
+import { annoncerPublication } from "@/lib/actions/publication";
+import type { ErreurEnvoi } from "@/lib/client/publication";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { Commune } from "@/lib/communes";
 import {
   BROUILLON_VIDE,
   LIENS,
   LIMITES,
-  instantDisparition,
   jourBenin,
   normaliserTelephone,
   telephoneLisible,
@@ -22,11 +23,11 @@ import {
   type Brouillon,
   type Erreur,
 } from "@/lib/declaration";
-import { dateCourte, dateLongue, heure as heureLisible } from "@/lib/format";
+import { dateLongue } from "@/lib/format";
 import { ChampPhoto } from "./ChampPhoto";
 import { ChoixCommune } from "./ChoixCommune";
 import { EnregistreurVocal } from "./EnregistreurVocal";
-import { Bouton, Ecran, champTexte, remplir, useAdresseFichier } from "./ui";
+import { Bouton, Ecran, champTexte, remplir } from "./ui";
 
 type T = Dictionary["declaration"];
 
@@ -51,8 +52,11 @@ type Etape = (typeof ORDRE)[number];
 /** Écrans numérotés « Question n sur N ». */
 const NUMEROTEES = ORDRE.filter((e) => !["debut", "recap", "fin"].includes(e));
 
-// Étape 5 : pas encore de SMS. Le vrai envoi arrive à l'étape 6.
-const CODE_DE_TEST = "123456";
+/** Délai avant de pouvoir redemander un code (identique à la configuration de Supabase Auth). */
+const DELAI_NOUVEAU_CODE = 60;
+const publication = () => import("@/lib/client/publication");
+const Recapitulatif = lazy(() => import("./Recapitulatif"));
+const Confirmation = lazy(() => import("./Confirmation"));
 
 export function Declaration({
   t,
@@ -76,7 +80,14 @@ export function Declaration({
   const [reprise, setReprise] = useState<Etape | null>(null);
   /** Modification lancée depuis le récapitulatif : « Continuer » y ramène. */
   const [depuisRecap, setDepuisRecap] = useState(false);
+  /** Le numéro est déjà confirmé sur ce téléphone (session ouverte) : pas besoin de code. */
+  const [sansCode, setSansCode] = useState(false);
+  const [dernierEnvoi, setDernierEnvoi] = useState(0);
+  const [statut, setStatut] = useState<"verification" | "envoiFichiers" | "publication" | null>(null);
+  const [codePublie, setCodePublie] = useState<string | null>(null);
+  const publie = useRef(false);
   const pret = useRef(false);
+  const router = useRouter();
 
   // --- Brouillon gardé dans le téléphone -------------------------------------
   useEffect(() => {
@@ -101,7 +112,7 @@ export function Declaration({
   }, []);
 
   useEffect(() => {
-    if (!pret.current || etape === "debut") return;
+    if (!pret.current || etape === "debut" || (publie.current && etape !== "fin")) return;
     // Arrivé au bout : le brouillon (photo et message vocal compris) est effacé du téléphone.
     void import("@/lib/client/brouillon").then(({ ecrireBrouillon, effacerBrouillon }) =>
       etape === "fin" ? effacerBrouillon() : ecrireBrouillon({ brouillon, etape }),
@@ -125,12 +136,14 @@ export function Declaration({
   useEffect(() => {
     history.replaceState({ ...history.state, etape: "debut" }, "");
     const surRetour = (e: PopStateEvent) => {
+      // Après la publication, revenir en arrière quitte le formulaire (pas de deuxième publication).
+      if (publie.current) return router.replace("/");
       const cible = e.state?.etape as Etape | undefined;
       setEtape(cible && ORDRE.includes(cible) ? cible : "debut");
     };
     window.addEventListener("popstate", surRetour);
     return () => window.removeEventListener("popstate", surRetour);
-  }, []);
+  }, [router]);
 
   const aller = (cible: Etape) => {
     history.pushState({ ...history.state, etape: cible }, "");
@@ -157,11 +170,57 @@ export function Declaration({
     setAudio(null);
     setReprise(null);
     setDepuisRecap(false);
+    setCodePublie(null);
+    publie.current = false;
+  }
+
+  // --- Connexion par SMS et publication ------------------------------------------
+  async function demanderCode(telephone: string): Promise<ErreurEnvoi | null> {
+    const p = await publication();
+    if (await p.dejaConnecte(telephone)) {
+      setSansCode(true);
+      return null;
+    }
+    setSansCode(false);
+    const r = await p.envoyerCode(telephone);
+    if (!r.ok) return r.erreur;
+    setDernierEnvoi(Date.now());
+    return null;
+  }
+
+  async function verifierEtPublier(code: string | null): Promise<ErreurEnvoi | null> {
+    const p = await publication();
+    try {
+      if (code !== null) {
+        setStatut("verification");
+        const v = await p.verifierCode(brouillon.telephone, code);
+        if (!v.ok) return v.erreur;
+        setSansCode(true); // le code est utilisé : un nouvel essai se fait sans code
+      }
+      if (!commune) return "inconnue";
+      const id = brouillon.id ?? crypto.randomUUID();
+      if (!brouillon.id) changer({ id });
+      setStatut(photo || audio ? "envoiFichiers" : "publication");
+      const r = await p.publier({ ...brouillon, id }, commune, photo, audio);
+      if (!r.ok) return r.erreur;
+      publie.current = true;
+      setCodePublie(r.valeur);
+      void annoncerPublication(r.valeur).catch(() => {});
+      aller("fin");
+      return null;
+    } finally {
+      setStatut(null);
+    }
   }
 
   const numero = NUMEROTEES.indexOf(etape as (typeof NUMEROTEES)[number]);
+  const prenom = brouillon.nom.trim().split(" ")[0];
   const commun = {
-    progression: numero >= 0 ? remplir(t.progression, { n: numero + 1, total: NUMEROTEES.length }) : undefined,
+    progression:
+      numero >= 0
+        ? { n: numero + 1, total: NUMEROTEES.length, libelle: remplir(t.progression, { n: numero + 1, total: NUMEROTEES.length }) }
+        : undefined,
+    surtitre: etape !== "nom" && numero >= 0 && numero < NUMEROTEES.indexOf("telephone") ? prenom : undefined,
     libelleRetour: t.retour,
     onRetour: precedent,
     libelleSuivant: t.continuer,
@@ -175,16 +234,16 @@ export function Declaration({
         <Ecran question={t.debut.titre} focusTitre={false}>
           <p className="text-lg">{t.debut.texte}</p>
           <p className="text-lg">{t.debut.preparez}</p>
-          <p className="flex gap-3 border-l-4 border-rouge bg-rouge-teinte px-3 py-2 text-lg">
-            <Phone aria-hidden="true" className="mt-1 size-5 shrink-0" />
-            <span>
-              {t.debut.urgence.split("{numero}")[0]}
-              <a href={`tel:${numeroPolice}`} className="font-bold">
-                {numeroPolice}
-              </a>
-              {t.debut.urgence.split("{numero}")[1]}
-            </span>
-          </p>
+          <div className="flex flex-col items-start gap-3 rounded-md bg-rouge-teinte p-4">
+            <p>{t.debut.urgence}</p>
+            <a
+              href={`tel:${numeroPolice}`}
+              className="inline-flex min-h-tap items-center gap-2 rounded-sm bg-surface px-4 font-bold text-encre no-underline"
+            >
+              <Phone aria-hidden="true" className="size-5 shrink-0 text-rouge" strokeWidth={2.4} />
+              {remplir(t.debut.appeler, { numero: numeroPolice })}
+            </a>
+          </div>
           {reprise ? (
             <>
               <p className="font-bold">{t.debut.brouillon}</p>
@@ -304,7 +363,8 @@ export function Declaration({
 
     case "recap":
       return (
-        <Recapitulatif
+        <Suspense fallback={null}>
+          <Recapitulatif
           t={t}
           personne={personne}
           brouillon={brouillon}
@@ -312,9 +372,10 @@ export function Declaration({
           photo={photo}
           audio={audio}
           onRetour={precedent}
-          onModifier={modifier}
+          onModifier={(cle) => modifier(cle)}
           onValide={() => (setDepuisRecap(false), aller("telephone"))}
         />
+        </Suspense>
       );
 
     case "telephone":
@@ -324,52 +385,62 @@ export function Declaration({
           t={t}
           commun={commun}
           valeur={brouillon.telephone}
-          onValide={(telephone) => (changer({ telephone }), suivant())}
+          onValide={async (telephone) => {
+            const erreur = await demanderCode(telephone);
+            if (erreur) return erreur;
+            changer({ telephone });
+            suivant();
+            return null;
+          }}
           erreurTexte={erreurTexte}
         />
       );
 
     case "code":
-      return <EcranCode key="code" t={t} commun={commun} telephone={brouillon.telephone} onValide={suivant} erreurTexte={erreurTexte} />;
-
-    case "fin": {
-      const g = brouillon.sexe ?? "inconnu";
-      const exemple = `${site}/a/BJ-0000`;
-      const message = remplir(partage[g], {
-        nom: brouillon.nom.trim(),
-        age: brouillon.age == null ? personne.ageInconnu : remplir(personne.age, { age: brouillon.age }),
-        date: brouillon.date ? dateCourte(`${brouillon.date}T12:00:00+01:00`, "fr") : "",
-        commune: commune?.nom ?? "",
-        url: exemple,
-      });
       return (
-        <Ecran question={t.fin.titre}>
-          <CircleCheck aria-hidden="true" className="size-12 text-vert" />
-          <p className="border-l-4 border-encre bg-surface px-3 py-2 text-lg">{t.fin.test}</p>
-          <p className="text-lg">{remplir(t.fin.lien, { url: exemple })}</p>
-          <div className="flex flex-col gap-2">
-            <p className="font-bold">{t.fin.partage}</p>
-            <p className="border-2 border-trait bg-surface p-3">{message}</p>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex min-h-tap w-full items-center justify-center gap-3 rounded-md border-2 border-encre bg-surface px-5 py-3 text-lg font-bold no-underline hover:bg-fond"
-          >
-            <House aria-hidden="true" className="size-6" strokeWidth={2.25} />
-            <span>{t.fin.accueil}</span>
-          </Link>
-          <Bouton icone={RotateCcw} variante="discret" onClick={() => void recommencer().then(() => aller("nom"))}>
-            {t.fin.nouvelle}
-          </Bouton>
-        </Ecran>
+        <EcranCode
+          key="code"
+          t={t}
+          commun={commun}
+          telephone={brouillon.telephone}
+          sansCode={sansCode}
+          dernierEnvoi={dernierEnvoi}
+          statut={statut}
+          numeroPolice={numeroPolice}
+          onValide={verifierEtPublier}
+          onRenvoyer={() => demanderCode(brouillon.telephone)}
+          onAutreNumero={precedent}
+        />
       );
-    }
+
+    case "fin":
+      return codePublie ? (
+        <Suspense fallback={null}>
+          <Confirmation
+          t={t.fin}
+          url={`${site}/a/${codePublie}`}
+          code={codePublie}
+          brouillon={brouillon}
+          personne={personne}
+          partage={partage}
+          commune={commune}
+          photo={photo}
+          onNouvelle={() => void recommencer().then(() => aller("nom"))}
+        />
+        </Suspense>
+      ) : null;
   }
 }
 
 // --- Écrans avec saisie --------------------------------------------------------
 
-type Commun = { progression?: string; libelleRetour: string; onRetour: () => void; libelleSuivant: string };
+type Commun = {
+  progression?: { n: number; total: number; libelle: string };
+  surtitre?: string;
+  libelleRetour: string;
+  onRetour: () => void;
+  libelleSuivant: string;
+};
 type PropsSaisie<V, R = V> = {
   t: T;
   commun: Commun;
@@ -626,12 +697,28 @@ function EcranDescription({
   );
 }
 
-function EcranTelephone({ t, commun, valeur, onValide, erreurTexte }: PropsSaisie<string>) {
+function EcranTelephone({
+  t,
+  commun,
+  valeur,
+  onValide,
+  erreurTexte,
+}: Omit<PropsSaisie<string>, "onValide"> & { onValide: (telephone: string) => Promise<ErreurEnvoi | null> }) {
   const champ = useChamp(valeur ? valeur.replace(/^\+229/, "") : "");
-  const valider = () => {
+  const [envoi, setEnvoi] = useState(false);
+  const [erreurEnvoi, setErreurEnvoi] = useState<ErreurEnvoi | null>(null);
+  const valider = async () => {
     const numero = normaliserTelephone(champ.valeur);
     if (!numero) return champ.setErreur("telephoneInvalide");
-    onValide(numero);
+    setEnvoi(true);
+    setErreurEnvoi(null);
+    try {
+      setErreurEnvoi(await onValide(numero));
+    } catch {
+      setErreurEnvoi("reseau");
+    } finally {
+      setEnvoi(false);
+    }
   };
   return (
     <Ecran
@@ -639,14 +726,15 @@ function EcranTelephone({ t, commun, valeur, onValide, erreurTexte }: PropsSaisi
       idChamp="telephone"
       aide={t.telephone.aide}
       {...commun}
-      onSuivant={valider}
-      libelleSuivant={t.telephone.recevoir}
+      onSuivant={() => void valider()}
+      libelleSuivant={envoi ? t.telephone.envoi : t.telephone.recevoir}
       iconeSuivant={MessageSquare}
-      erreur={erreurTexte(champ.erreur)}
+      erreur={erreurTexte(champ.erreur) ?? (erreurEnvoi ? t.envoi[erreurEnvoi] : null)}
+      occupe={envoi}
       focusTitre={false}
     >
       <div className="flex items-stretch gap-2">
-        <span className="flex items-center rounded-md border-2 border-trait bg-fond px-3 text-lg font-bold" aria-hidden="true">
+        <span className="flex items-center rounded-md bg-surface px-4 text-lg font-bold" aria-hidden="true">
           {t.telephone.indicatif}
         </span>
         <input
@@ -657,9 +745,9 @@ function EcranTelephone({ t, commun, valeur, onValide, erreurTexte }: PropsSaisi
           autoComplete="tel-national"
           placeholder={t.telephone.exemple}
           value={champ.valeur}
-          onChange={(e) => champ.changer(e.target.value)}
+          onChange={(e) => (champ.changer(e.target.value), setErreurEnvoi(null))}
           className={`${champTexte} text-xl tracking-wide`}
-          {...propsErreur(champ.erreur)}
+          {...propsErreur(champ.erreur ?? (erreurEnvoi ? "telephoneInvalide" : null))}
         />
       </div>
     </Ecran>
@@ -670,131 +758,105 @@ function EcranCode({
   t,
   commun,
   telephone,
+  sansCode,
+  dernierEnvoi,
+  statut,
+  numeroPolice,
   onValide,
-  erreurTexte,
+  onRenvoyer,
+  onAutreNumero,
 }: {
   t: T;
   commun: Commun;
   telephone: string;
-  onValide: () => void;
-  erreurTexte: (e: Erreur | null) => string | null;
+  sansCode: boolean;
+  dernierEnvoi: number;
+  statut: "verification" | "envoiFichiers" | "publication" | null;
+  numeroPolice: string;
+  onValide: (code: string | null) => Promise<ErreurEnvoi | null>;
+  onRenvoyer: () => Promise<ErreurEnvoi | null>;
+  onAutreNumero: () => void;
 }) {
-  const champ = useChamp("");
-  const valider = () => (champ.valeur === CODE_DE_TEST ? onValide() : champ.setErreur("codeInvalide"));
+  const [code, setCode] = useState("");
+  const [erreur, setErreur] = useState<ErreurEnvoi | null>(null);
+  const [renvoye, setRenvoye] = useState(false);
+  const [maintenant, setMaintenant] = useState(() => Date.now());
+  useEffect(() => {
+    const minuterie = setInterval(() => setMaintenant(Date.now()), 1000);
+    return () => clearInterval(minuterie);
+  }, []);
+  const attente = Math.max(0, DELAI_NOUVEAU_CODE - Math.floor((maintenant - dernierEnvoi) / 1000));
+
+  const valider = async () => {
+    if (!sansCode && code.length < 6) return setErreur("codeInvalide");
+    setErreur(null);
+    try {
+      setErreur(await onValide(sansCode ? null : code));
+    } catch {
+      setErreur("reseau");
+    }
+  };
+  const renvoyer = async () => {
+    setErreur(null);
+    setRenvoye(false);
+    const e = await onRenvoyer().catch(() => "reseau" as const);
+    if (e) setErreur(e);
+    else {
+      setRenvoye(true);
+      setCode("");
+    }
+  };
+
+  const occupe = statut !== null;
+  const libelle = statut ? t.code[statut] : erreur && sansCode ? t.code.reessayer : t.code.valider;
+  const texteErreur = erreur ? remplir(t.envoi[erreur], { numero: numeroPolice }) : null;
+
   return (
     <Ecran
-      question={t.code.question}
-      idChamp="code"
-      aide={remplir(t.code.aide, { telephone: telephoneLisible(telephone) })}
+      question={sansCode ? t.recap.pret : t.code.question}
+      idChamp={sansCode ? undefined : "code"}
+      aide={sansCode ? t.code.dejaConnecte : remplir(t.code.aide, { telephone: telephoneLisible(telephone) })}
       {...commun}
-      onSuivant={valider}
-      libelleSuivant={t.code.valider}
+      onSuivant={() => void valider()}
+      libelleSuivant={libelle}
       iconeSuivant={Send}
-      erreur={erreurTexte(champ.erreur)}
-      focusTitre={false}
+      erreur={texteErreur}
+      occupe={occupe}
+      focusTitre={sansCode}
     >
-      <p className="border-l-4 border-encre bg-surface px-3 py-2 text-lg">{remplir(t.code.test, { code: CODE_DE_TEST })}</p>
-      <input
-        id="code"
-        autoFocus
-        inputMode="numeric"
-        pattern="[0-9]*"
-        autoComplete="one-time-code"
-        maxLength={6}
-        value={champ.valeur}
-        onChange={(e) => champ.changer(e.target.value.replace(/\D/g, ""))}
-        className={`${champTexte} max-w-48 text-center text-2xl tracking-[0.3em]`}
-        {...propsErreur(champ.erreur)}
-      />
-    </Ecran>
-  );
-}
-
-// --- Récapitulatif ---------------------------------------------------------------
-
-function Recapitulatif({
-  t,
-  personne,
-  brouillon: b,
-  commune,
-  photo,
-  audio,
-  onRetour,
-  onModifier,
-  onValide,
-}: {
-  t: T;
-  personne: Dictionary["personne"];
-  brouillon: Brouillon;
-  commune?: Commune;
-  photo: Blob | null;
-  audio: Blob | null;
-  onRetour: () => void;
-  onModifier: (e: Etape) => void;
-  onValide: () => void;
-}) {
-  const apercu = useAdresseFichier(photo);
-  const sonAudio = useAdresseFichier(audio);
-  const quand =
-    b.date && b.heure ? `${dateLongue(instantDisparition(b.date, b.heure), "fr")}, ${heureLisible(instantDisparition(b.date, b.heure), "fr")}` : "";
-  const lignes: { cle: Etape; titre: string; contenu: ReactNode }[] = [
-    { cle: "nom", titre: t.recap.nom, contenu: b.nom },
-    { cle: "age", titre: t.recap.age, contenu: b.age == null ? personne.ageInconnu : remplir(personne.age, { age: b.age }) },
-    { cle: "sexe", titre: t.recap.sexe, contenu: b.sexe ? t.sexe[b.sexe] : "" },
-    {
-      cle: "photo",
-      titre: t.recap.photo,
-      contenu: apercu ? (
-        // eslint-disable-next-line @next/next/no-img-element -- photo locale, pas encore envoyée
-        <img src={apercu} alt={t.recap.avecPhoto} className="aspect-[4/5] w-28 border-2 border-encre object-cover" />
-      ) : (
-        t.recap.sansPhoto
-      ),
-    },
-    {
-      cle: "commune",
-      titre: t.recap.lieu,
-      contenu: (
+      {!sansCode && (
         <>
-          <strong className="block">{b.lieu}</strong>
-          {commune ? `${commune.nom}, ${commune.departementNom}` : ""}
-        </>
-      ),
-    },
-    { cle: "date", titre: t.recap.quand, contenu: quand },
-    {
-      cle: "description",
-      titre: t.recap.description,
-      contenu: (
-        <>
-          {b.description && <span className="block whitespace-pre-line">{b.description}</span>}
-          {sonAudio && (
-            <span className="mt-2 flex flex-col gap-1">
-              <span className="font-bold">{t.recap.messageVocal}</span>
-              <audio controls src={sonAudio} className="w-full" />
-            </span>
+          <input
+            id="code"
+            autoFocus
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(e) => (setCode(e.target.value.replace(/\D/g, "")), setErreur(null))}
+            className={`${champTexte} max-w-56 text-center font-titre text-3xl tracking-[0.3em]`}
+            {...propsErreur(erreur === "codeInvalide" ? "telephoneInvalide" : null)}
+          />
+          {renvoye && (
+            <p role="status" className="font-bold text-vert">
+              {t.code.renvoye}
+            </p>
           )}
-        </>
-      ),
-    },
-    { cle: "lien", titre: t.recap.lien, contenu: b.lien ? t.lien[b.lien] : "" },
-  ];
-
-  return (
-    <Ecran question={t.recap.titre} aide={t.recap.texte} libelleRetour={t.retour} onRetour={onRetour} onSuivant={onValide} libelleSuivant={t.recap.toutEstBon} iconeSuivant={Check}>
-      <dl className="flex flex-col border-2 border-encre bg-surface">
-        {lignes.map((l) => (
-          <div key={l.cle} className="flex flex-col gap-1 border-b border-trait p-3 last:border-b-0">
-            <div className="flex items-center justify-between gap-3">
-              <dt className="font-bold text-encre-douce">{l.titre}</dt>
-              <button type="button" onClick={() => onModifier(l.cle)} className="min-h-tap px-2 font-bold text-rouge-fonce underline underline-offset-4">
-                {t.modifier}
-              </button>
-            </div>
-            <dd className="text-lg">{l.contenu}</dd>
+          <div className="flex flex-col gap-1">
+            {attente > 0 ? (
+              <p className="min-h-tap content-center text-gris">{remplir(t.code.renvoyerDans, { n: attente })}</p>
+            ) : (
+              <Bouton icone={RotateCcw} variante="discret" onClick={() => void renvoyer()} disabled={occupe} className="justify-start px-0!">
+                {t.code.renvoyer}
+              </Bouton>
+            )}
+            <Bouton icone={Phone} variante="discret" onClick={onAutreNumero} disabled={occupe} className="justify-start px-0!">
+              {t.code.autreNumero}
+            </Bouton>
           </div>
-        ))}
-      </dl>
+        </>
+      )}
     </Ecran>
   );
 }

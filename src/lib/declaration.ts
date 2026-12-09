@@ -25,6 +25,8 @@ export type Brouillon = {
   audio?: boolean;
   lien?: Lien;
   telephone: string;
+  /** Identifiant du brouillon : dossier des fichiers envoyés (rejouable sans doublon). */
+  id?: string;
 };
 
 export const BROUILLON_VIDE: Brouillon = { nom: "", lieu: "", description: "", telephone: "" };
@@ -57,8 +59,7 @@ export type Erreur =
   | "heureFuture"
   | "descriptionManquante"
   | "descriptionLongue"
-  | "telephoneInvalide"
-  | "codeInvalide";
+  | "telephoneInvalide";
 
 const longueur = (s: string) => s.trim().length;
 

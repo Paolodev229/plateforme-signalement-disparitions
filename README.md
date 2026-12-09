@@ -104,7 +104,11 @@ affichée en français. Quand une langue est prête, l'ajouter à `ACTIVE_LOCALE
 
 Une question par écran, retour possible avec le bouton « Retour » du téléphone. Les réponses, la photo et le message vocal sont gardés dans le téléphone (localStorage et IndexedDB) jusqu'à la fin : une page rechargée reprend où on en était. La photo est réduite à 1080 px et compressée en JPEG dans le navigateur ; le message vocal est enregistré en Opus (Android) ou AAC (iPhone), 2 minutes au maximum.
 
-Jusqu'à l'étape 6, aucun SMS n'est envoyé et rien n'est publié : le code de test est `123456`.
+À la fin, le déclarant confirme son numéro par un code SMS (Supabase Auth), puis la photo et le message vocal sont envoyés dans le stockage `avis` et l'avis est publié par la fonction `publier_avis` (3 avis au maximum par numéro et par jour, paramètre `limite_avis_par_jour`).
+
+**SMS en développement** : aucun SMS réel n'est envoyé. Supabase Auth passe par la fonction `public.envoyer_sms` (« Send SMS hook », migration `envoi_sms`), qui refuse pour l'instant tout numéro réel. Utilisez les numéros de test déclarés dans `supabase/config.jsonc` (`auth.sms.test_otp`) : `01 00 00 00 01`, `01 00 00 00 02` ou `01 00 00 00 03`, code `123456`. Après une modification de ce fichier : `npx supabase config diff` puis `npx supabase config push`.
+
+Pour brancher un vrai fournisseur (Twilio ou un agrégateur local), seul le point d'envoi change : remplacer la fonction `envoyer_sms` ou pointer le hook vers une route HTTP. Les numéros de test devront être retirés du projet « prod ».
 
 ## Budget de poids (3G)
 
@@ -112,8 +116,9 @@ L'accueil et les fiches doivent rester sous 200 Ko au premier chargement (hors p
 
 ## Règles de design
 
-- Couleurs : uniquement celles définies dans `globals.css` (la palette Tailwind par
-  défaut est désactivée). Texte à 16 px minimum, boutons de 48 px de haut minimum
-  (`min-h-tap`).
-- Chaque bouton a une icône **et** un mot (`ActionLink` et `Badge` l'imposent).
-- Pas de dégradés, pas d'ombres, pas d'emoji.
+La direction artistique est dans `design-v2/DESIGN.md` (maquettes dans `design-v2/maquettes/`).
+
+- Couleurs : uniquement les tokens de `globals.css` (la palette Tailwind par défaut est désactivée). Chaque couleur du drapeau a un seul rôle.
+- Texte courant à 16 px minimum ; `text-sm` (14 px) pour le secondaire, `text-xs` (12 px) seulement pour la barre du bas. Boutons de 48 px minimum (`min-h-tap`), 56 px pour les boutons principaux (`min-h-bouton`), 72 px pour les choix de réponse (`min-h-choix`).
+- Chaque bouton a une icône **et** un mot (`ActionLink` et `Bouton` l'imposent).
+- Pas de dégradés, pas d'emoji ; une seule ombre légère (barre du bas).

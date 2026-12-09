@@ -103,6 +103,11 @@ Alertes SMS de masse par zone, flux pour les télévisions et radios, appli sur 
 - **Heure de disparition** : obligatoire, pas d'option « heure inconnue ».
 - **Écran d'accueil du formulaire** : le numéro de la police devient un bouton d'appel de taille moyenne (pas un lien dans le texte).
 
+## Décisions validées (9 décembre 2026, fin d'étape 6)
+
+- **Publication réelle** : code reçu par SMS (numéros de test en « dev »), envoi de la photo et du vocal, puis `publier_avis` ; 3 avis au maximum par numéro et par jour (`limite_avis_par_jour`).
+- **Fournisseur de messages** : à choisir (WaChap, sur lequel il y a un abonnement, ou une autre solution) ; seul le point d'envoi `envoyer_sms` change.
+
 ## Choix techniques (proposés à l'étape 1)
 
 - **URL sans préfixe de langue** (pas de `/fr/...`) pour garder des liens courts à partager. Le fichier `src/proxy.ts` réécrit en interne vers `src/app/[lang]/...` selon le cookie `langue` ; seules les langues de `ACTIVE_LOCALES` sont servies.
@@ -115,6 +120,8 @@ Alertes SMS de masse par zone, flux pour les télévisions et radios, appli sur 
 - **Pages publiques** : lecture via la vue `avis_affichage` et les fonctions `use cache` de `src/lib/avis.ts` (étiquette `avis`, à invalider après chaque changement d'avis). Aucun composant client sur les pages publiques tant que ce n'est pas indispensable. Photos en `<img>` simple (déjà compressées dans le navigateur), pas d'optimisation d'image Vercel.
 - **Adresse d'un avis** : `/a/BJ-0418` ; le proxy redirige les références mal écrites (`/a/bj-418`) vers l'adresse canonique.
 - **Aperçu de partage** : image `/apercu/BJ-0418.png` (route `src/app/apercu/[fichier]/route.tsx`, affiche dessinée dans `src/og/affiche.tsx`, polices WOFF dans `src/og/polices/`). L'adresse porte `?v=` (empreinte de ce que montre l'image) pour que WhatsApp et Facebook reprennent l'aperçu quand l'avis change. Balises `og:*` et `twitter:*` complètes dans `generateMetadata` de la fiche ; `metadataBase` = `NEXT_PUBLIC_SITE_URL`.
+- **SMS** : Supabase Auth envoie les codes via le « Send SMS hook » `public.envoyer_sms` (seul point à changer pour Twilio ou un agrégateur local). En « dev », seuls les numéros de test de `supabase/config.jsonc` reçoivent un code (fixe). Le client Supabase du navigateur n'est chargé qu'au moment de demander le code (`src/lib/client/publication.ts`, import dynamique).
+- **Limites anti-abus** : paramètres `limite_*_par_jour` dans `parametres`, vérifiés dans les fonctions RPC (jour du Bénin), avec un verrou par utilisateur.
 - **Next.js 16** : lire `node_modules/next/dist/docs/` avant d'utiliser une API (voir `AGENTS.md`).
 
 ## Plan d'implémentation
