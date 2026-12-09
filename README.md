@@ -68,6 +68,7 @@ de développement du navigateur : largeur **360 px** et réseau **3G lente**.
 | `npm run db:test` | Tests des règles d'accès (transaction annulée) |
 | `npm run db:types` | Régénère les types TypeScript de la base |
 | `npm run db:verifier-api` | Vérifie l'API vue par un visiteur anonyme |
+| `npm run test:regles` | Teste les règles du formulaire (téléphone, âge, dates) |
 | `npm run budget` | Après `npm run build && npm start` : vérifie que l'accueil et les fiches restent sous 200 Ko (hors photos) |
 | `node scripts/generer-icones.mjs` | Régénère les icônes à partir de `scripts/icone.svg` |
 
@@ -98,6 +99,12 @@ Tous les textes affichés sont dans `src/i18n/messages/fr.json`. Pour le fon ou 
 yoruba, remplir `fon.json` ou `yo.json` avec les mêmes clés : toute clé absente est
 affichée en français. Quand une langue est prête, l'ajouter à `ACTIVE_LOCALES` dans
 `src/i18n/config.ts`.
+
+## Formulaire de déclaration (`/signaler`)
+
+Une question par écran, retour possible avec le bouton « Retour » du téléphone. Les réponses, la photo et le message vocal sont gardés dans le téléphone (localStorage et IndexedDB) jusqu'à la fin : une page rechargée reprend où on en était. La photo est réduite à 1080 px et compressée en JPEG dans le navigateur ; le message vocal est enregistré en Opus (Android) ou AAC (iPhone), 2 minutes au maximum.
+
+Jusqu'à l'étape 6, aucun SMS n'est envoyé et rien n'est publié : le code de test est `123456`.
 
 ## Budget de poids (3G)
 

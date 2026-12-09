@@ -159,5 +159,156 @@
       "masculin": "Bonne nouvelle : {nom} a été retrouvé. Merci pour vos partages.",
       "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e). Merci pour vos partages."
     }
+  },
+  "declaration": {
+    "titrePage": "Signaler une disparition",
+    "progression": "Question {n} sur {total}",
+    "retour": "Retour",
+    "continuer": "Continuer",
+    "modifier": "Modifier",
+    "debut": {
+      "titre": "Signaler une disparition",
+      "texte": "Nous allons vous poser quelques questions, une à la fois. Cela prend environ 5 minutes.",
+      "preparez": "Si possible, ayez sous la main une photo récente de la personne.",
+      "urgence": "Si la personne est en danger en ce moment, appelez d'abord la police : {numero}.",
+      "commencer": "Commencer",
+      "reprendre": "Reprendre ma déclaration",
+      "recommencer": "Tout effacer et recommencer",
+      "brouillon": "Vous avez une déclaration commencée sur ce téléphone."
+    },
+    "nom": {
+      "question": "Quel est le nom de la personne disparue ?",
+      "aide": "Prénom et nom, comme ses proches l'appellent."
+    },
+    "age": {
+      "question": "Quel âge a la personne ?",
+      "aide": "En années. Si vous ne savez pas exactement, donnez un âge approximatif.",
+      "unite": "ans",
+      "inconnu": "Je ne connais pas son âge"
+    },
+    "sexe": {
+      "question": "Est-ce une fille ou un garçon, une femme ou un homme ?",
+      "feminin": "Fille ou femme",
+      "masculin": "Garçon ou homme"
+    },
+    "photo": {
+      "question": "Avez-vous une photo récente de la personne ?",
+      "aide": "Une photo où l'on voit bien son visage. Elle sera visible par tous sur l'avis.",
+      "prendre": "Prendre une photo",
+      "choisir": "Choisir une photo",
+      "sansPhoto": "Continuer sans photo",
+      "changer": "Changer de photo",
+      "retirer": "Retirer la photo",
+      "preparation": "Préparation de la photo…",
+      "illisible": "Cette photo ne peut pas être lue. Essayez une autre photo.",
+      "apercu": "Photo choisie",
+      "poids": "Photo prête ({poids})"
+    },
+    "commune": {
+      "question": "Dans quelle commune la personne a été vue pour la dernière fois ?",
+      "chercher": "Tapez le début du nom de la commune",
+      "aucune": "Aucune commune ne correspond. Vérifiez l'orthographe.",
+      "choisie": "Commune choisie : {commune}"
+    },
+    "lieu": {
+      "question": "À quel endroit exactement ?",
+      "aide": "Quartier, marché, école, carrefour, arrêt de zémidjan…",
+      "exemple": "Ex. : marché de Zogbo, près de la mosquée"
+    },
+    "date": {
+      "question": "Quel jour la personne a été vue pour la dernière fois ?",
+      "aujourdhui": "Aujourd'hui",
+      "hier": "Hier",
+      "avantHier": "Avant-hier",
+      "autre": "Une autre date",
+      "choisir": "Choisissez la date"
+    },
+    "heure": {
+      "question": "Vers quelle heure ?",
+      "aide": "Même approximative. Par exemple 7 h 30 pour le matin."
+    },
+    "description": {
+      "question": "Décrivez la personne et les circonstances",
+      "aide": "Ses vêtements, sa taille, un signe particulier, ce qui s'est passé. Vous pouvez écrire ou parler.",
+      "ecrire": "Écrire",
+      "placeholder": "Ex. : robe jaune, sandales bleues, cicatrice au menton. Elle allait chercher de l'eau.",
+      "ou": "ou",
+      "vocal": "Enregistrer un message vocal",
+      "vocalAide": "Parlez lentement, 2 minutes au maximum.",
+      "arreter": "Arrêter l'enregistrement",
+      "enCours": "Enregistrement en cours : {duree}",
+      "ecouter": "Votre message vocal",
+      "refaire": "Recommencer le message",
+      "supprimer": "Supprimer le message",
+      "microRefuse": "Le micro est bloqué. Autorisez le micro pour ce site dans les réglages du navigateur, ou écrivez la description.",
+      "microIndisponible": "Ce téléphone ne permet pas d'enregistrer ici. Écrivez la description.",
+      "caracteres": "{n} / {max} caractères"
+    },
+    "lien": {
+      "question": "Quel est votre lien avec la personne ?",
+      "aide": "Cette information n'est pas affichée sur l'avis.",
+      "parent": "Je suis son père ou sa mère",
+      "enfant": "Je suis son enfant",
+      "conjoint": "Je suis son mari ou sa femme",
+      "frere_soeur": "Je suis son frère ou sa sœur",
+      "autre_famille": "Autre membre de la famille",
+      "ami": "Ami ou amie",
+      "voisin": "Voisin ou voisine",
+      "autre": "Autre lien"
+    },
+    "recap": {
+      "titre": "Vérifiez l'avis avant de continuer",
+      "texte": "Voici ce qui sera affiché. Touchez « Modifier » pour corriger une réponse.",
+      "nom": "Nom",
+      "age": "Âge",
+      "sexe": "Sexe",
+      "photo": "Photo",
+      "lieu": "Dernier lieu",
+      "quand": "Date et heure",
+      "description": "Description",
+      "lien": "Votre lien",
+      "messageVocal": "Message vocal enregistré",
+      "sansPhoto": "Pas de photo",
+      "avecPhoto": "Photo ajoutée",
+      "toutEstBon": "Tout est correct"
+    },
+    "telephone": {
+      "question": "Quel est votre numéro de téléphone ?",
+      "aide": "Vous allez recevoir un code par SMS. Votre numéro n'est jamais affiché sur l'avis.",
+      "indicatif": "+229",
+      "exemple": "01 97 12 34 56",
+      "recevoir": "Recevoir le code"
+    },
+    "code": {
+      "question": "Tapez le code reçu par SMS",
+      "aide": "Le code a été envoyé au {telephone}.",
+      "test": "Version de test : aucun SMS n'est envoyé. Tapez le code {code}.",
+      "valider": "Publier l'avis"
+    },
+    "fin": {
+      "titre": "Votre avis est prêt",
+      "test": "Version de test : l'avis n'a pas été publié. Dans la vraie version, il sera en ligne tout de suite et vous recevrez son lien à partager.",
+      "lien": "Le lien de l'avis ressemblera à : {url}",
+      "partage": "Message qui sera partagé sur WhatsApp :",
+      "accueil": "Retour à l'accueil",
+      "nouvelle": "Faire une autre déclaration"
+    },
+    "erreurs": {
+      "nomCourt": "Écrivez le nom de la personne (au moins 2 lettres).",
+      "nomLong": "Le nom est trop long (80 caractères au maximum).",
+      "ageInvalide": "Écrivez un âge en chiffres, entre 0 et 120.",
+      "communeManquante": "Choisissez une commune dans la liste.",
+      "lieuCourt": "Écrivez l'endroit (au moins 2 lettres).",
+      "lieuLong": "Le texte est trop long (200 caractères au maximum).",
+      "dateManquante": "Choisissez le jour.",
+      "dateFuture": "Cette date n'est pas encore arrivée. Choisissez un jour passé.",
+      "dateAncienne": "Cette date est trop ancienne.",
+      "heureManquante": "Choisissez l'heure.",
+      "heureFuture": "Cette heure n'est pas encore passée. Vérifiez l'heure.",
+      "descriptionManquante": "Écrivez une description ou enregistrez un message vocal.",
+      "descriptionLongue": "La description est trop longue (2000 caractères au maximum).",
+      "telephoneInvalide": "Ce numéro n'est pas valide. Il doit avoir 10 chiffres et commencer par 01.",
+      "codeInvalide": "Ce code n'est pas le bon. Vérifiez le SMS et réessayez."
+    }
   }
 }

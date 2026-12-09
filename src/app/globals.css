@@ -87,3 +87,9 @@ h3 {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Titre qui reçoit le focus à chaque nouvelle question (lecteurs d'écran) : pas de cadre. */
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}

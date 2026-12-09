@@ -14,7 +14,8 @@
     "db:verifier-api": "node --env-file=.env.local scripts/verifier-api.mjs",
     "db:seed-photo": "supabase storage cp supabase/demo/photo-test.jpg ss:///avis/de000000-0000-4000-8000-000000000001/demo/photo-test.jpg --content-type image/jpeg --remote --experimental",
     "budget": "node scripts/budget.mjs",
-    "hooks": "git config core.hooksPath .githooks"
+    "hooks": "git config core.hooksPath .githooks",
+    "test:regles": "node --disable-warning=ExperimentalWarning scripts/test-regles.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
