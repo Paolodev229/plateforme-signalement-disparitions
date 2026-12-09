@@ -1,0 +1,163 @@
+{
+  "app": {
+    "nom": "Plateforme Nationale de Signalement des Disparitions",
+    "description": "Signaler une personne disparue au Bénin, partager l'avis et recevoir les informations des témoins.",
+    "nomCourt": "Disparitions"
+  },
+  "actions": {
+    "signalerDisparition": "Signaler une disparition",
+    "partagerWhatsapp": "Partager sur WhatsApp",
+    "jaiUneInformation": "J'ai une information",
+    "publierAvis": "Publier l'avis",
+    "signalerAvis": "Signaler cet avis",
+    "chercher": "Chercher",
+    "voirPlus": "Voir plus d'avis",
+    "tousLesAvis": "Tous les avis",
+    "retourAccueil": "Retour à l'accueil",
+    "continuer": "Continuer",
+    "retour": "Retour"
+  },
+  "statut": {
+    "recherche": {
+      "feminin": "Recherchée",
+      "masculin": "Recherché",
+      "inconnu": "Recherché(e)"
+    },
+    "retrouve": {
+      "feminin": "Retrouvée",
+      "masculin": "Retrouvé",
+      "inconnu": "Retrouvé(e)"
+    },
+    "retire": {
+      "feminin": "Retirée",
+      "masculin": "Retiré",
+      "inconnu": "Retiré(e)"
+    }
+  },
+  "confiance": {
+    "proche": "Signalé par un proche",
+    "confirme": "Confirmé par un deuxième proche",
+    "verification_demandee": "Vérification police en cours",
+    "verifie_police": "Vérifié par la police"
+  },
+  "confianceDetail": {
+    "proche": "Publié par un proche dont le numéro de téléphone a été confirmé.",
+    "confirme": "Un deuxième proche a confirmé cette disparition.",
+    "verification_demandee": "La famille a demandé une vérification au {commissariat}.",
+    "verifie_police": "Vérifié par le {commissariat} le {date}."
+  },
+  "personne": {
+    "age": "{age} ans",
+    "ageInconnu": "Âge non précisé",
+    "fille": "fille",
+    "garcon": "garçon",
+    "femme": "femme",
+    "homme": "homme"
+  },
+  "avertissement": {
+    "arnaque": "Ne payez jamais personne qui prétend avoir des nouvelles.",
+    "arnaqueDetail": "Si quelqu'un vous demande de l'argent, signalez cet avis."
+  },
+  "accueil": {
+    "titre": "Personnes disparues",
+    "intro": "Avis publiés par les familles. Si vous avez vu une de ces personnes, ouvrez son avis.",
+    "rechercheLabel": "Chercher un nom, une commune ou un quartier",
+    "recherchePlaceholder": "Ex. : Mariam",
+    "ongletRecherches": "Recherchés",
+    "ongletRetrouves": "Retrouvés",
+    "chargement": "Chargement des avis…",
+    "aucunAvis": "Aucun avis pour le moment.",
+    "aucunRetrouve": "Aucune personne retrouvée pour le moment.",
+    "aucunResultat": "Aucun avis ne correspond à « {q} ».",
+    "effacerRecherche": "Voir tous les avis",
+    "resultatsPour": "Résultats pour « {q} »"
+  },
+  "carte": {
+    "disparuLe": {
+      "feminin": "Disparue le {date}",
+      "masculin": "Disparu le {date}",
+      "inconnu": "Disparu(e) le {date}"
+    },
+    "retrouveLe": {
+      "feminin": "Retrouvée le {date}",
+      "masculin": "Retrouvé le {date}",
+      "inconnu": "Retrouvé(e) le {date}"
+    }
+  },
+  "fiche": {
+    "titreMeta": "{statut} : {nom}",
+    "pasDePhoto": "Pas de photo",
+    "vuPourLaDerniereFois": {
+      "feminin": "Vue pour la dernière fois",
+      "masculin": "Vu pour la dernière fois",
+      "inconnu": "Vu(e) pour la dernière fois"
+    },
+    "le": "le {date}",
+    "description": "Description",
+    "ecouterMessage": "Écouter le message de la famille",
+    "retrouveMessage": {
+      "feminin": "Bonne nouvelle : {nom} a été retrouvée le {date}. Merci à toutes les personnes qui ont partagé l'avis.",
+      "masculin": "Bonne nouvelle : {nom} a été retrouvé le {date}. Merci à toutes les personnes qui ont partagé l'avis.",
+      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e) le {date}. Merci à toutes les personnes qui ont partagé l'avis."
+    },
+    "aideTemoin": "Vous avez vu cette personne ? Envoyez votre information : la famille la recevra. Votre numéro ne lui est pas montré.",
+    "reference": "Référence de l'avis : {code}",
+    "publieLe": "Avis publié le {date}",
+    "confiance": "Niveau de confiance"
+  },
+  "partage": {
+    "recherche": {
+      "feminin": "AVIS DE RECHERCHE — {nom}, {age}, disparue le {date} à {commune}. Si vous l'avez vue, ouvrez l'avis : {url}",
+      "masculin": "AVIS DE RECHERCHE — {nom}, {age}, disparu le {date} à {commune}. Si vous l'avez vu, ouvrez l'avis : {url}",
+      "inconnu": "AVIS DE RECHERCHE — {nom}, {age}, disparu(e) le {date} à {commune}. Si vous l'avez vu(e), ouvrez l'avis : {url}"
+    },
+    "retrouve": {
+      "feminin": "Bonne nouvelle : {nom} a été retrouvée. Merci pour vos partages. {url}",
+      "masculin": "Bonne nouvelle : {nom} a été retrouvé. Merci pour vos partages. {url}",
+      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e). Merci pour vos partages. {url}"
+    }
+  },
+  "bientot": {
+    "titre": "Bientôt disponible",
+    "texte": "Cette partie du site est en cours de construction. Revenez dans quelques jours."
+  },
+  "introuvable": {
+    "titre": "Page introuvable",
+    "texte": "Cette page ou cet avis n'existe pas, ou n'est plus en ligne. Vérifiez la référence (par exemple BJ-0418) ou consultez la liste des avis."
+  },
+  "urgence": {
+    "titre": "Vous voyez cette personne en ce moment ?",
+    "texte": "Appelez tout de suite :",
+    "police": "Police : {numero}",
+    "brigadeMineurs": "Brigade des mineurs : {numero}",
+    "titreGeneral": "Numéros d'urgence"
+  },
+  "apercu": {
+    "alt": "Avis : {nom}, {age}, {lieu}",
+    "disparuLe": {
+      "feminin": "Disparue le {date}",
+      "masculin": "Disparu le {date}",
+      "inconnu": "Disparu(e) le {date}"
+    },
+    "retrouveLe": {
+      "feminin": "Retrouvée le {date}",
+      "masculin": "Retrouvé le {date}",
+      "inconnu": "Retrouvé(e) le {date}"
+    },
+    "appel": {
+      "feminin": "Vous l'avez vue ? Ouvrez l'avis.",
+      "masculin": "Vous l'avez vu ? Ouvrez l'avis.",
+      "inconnu": "Vous l'avez vu(e) ? Ouvrez l'avis."
+    },
+    "descriptionRecherche": {
+      "feminin": "{age} · {commune}. Disparue le {date}. Vous l'avez vue ? Ouvrez l'avis pour envoyer une information.",
+      "masculin": "{age} · {commune}. Disparu le {date}. Vous l'avez vu ? Ouvrez l'avis pour envoyer une information.",
+      "inconnu": "{age} · {commune}. Disparu(e) le {date}. Vous l'avez vu(e) ? Ouvrez l'avis pour envoyer une information."
+    },
+    "descriptionRetrouve": {
+      "feminin": "Bonne nouvelle : {nom} a été retrouvée. Merci pour vos partages.",
+      "masculin": "Bonne nouvelle : {nom} a été retrouvé. Merci pour vos partages.",
+      "inconnu": "Bonne nouvelle : {nom} a été retrouvé(e). Merci pour vos partages."
+    }
+  }
+}

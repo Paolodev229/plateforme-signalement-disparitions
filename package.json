@@ -1,0 +1,39 @@
+{
+  "name": "plateforme-signalement-disparitions",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:push": "supabase db push --remote",
+    "db:seed": "supabase db query --remote -f supabase/seed.sql",
+    "db:test": "sh scripts/db-test.sh",
+    "db:types": "supabase gen types --remote --lang typescript --schema public > src/lib/supabase/types.ts",
+    "db:verifier-api": "node --env-file=.env.local scripts/verifier-api.mjs",
+    "db:seed-photo": "supabase storage cp supabase/demo/photo-test.jpg ss:///avis/de000000-0000-4000-8000-000000000001/demo/photo-test.jpg --content-type image/jpeg --remote --experimental",
+    "budget": "node scripts/budget.mjs",
+    "hooks": "git config core.hooksPath .githooks"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "lucide-react": "^1.88.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "supabase": "^3.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de design « Disparus Bénin ».
+ * On part d'une base vide : la palette, les ombres et les petites tailles
+ * de texte de Tailwind sont retirées pour qu'on ne puisse pas les utiliser.
+ */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-xs: initial;
+  --text-sm: initial;
+
+  /* Couleurs (contrastes vérifiés WCAG AA sur le fond papier) */
+  --color-papier: #f6f5f2; /* fond de page */
+  --color-blanc: #ffffff; /* blocs d'information, champs */
+  --color-encre: #16181d; /* texte principal */
+  --color-encre-douce: #4a4f57; /* texte secondaire */
+  --color-trait: #cfccc4; /* bordures, séparateurs */
+  --color-alerte: #c2410c; /* bandeau « Recherché », actions principales */
+  --color-alerte-fonce: #9a3412; /* survol / appui des actions */
+  --color-alerte-pale: #fbe9e0; /* fond d'avertissement */
+  --color-retrouve: #15803d; /* statut « Retrouvé » */
+  --color-retrouve-pale: #e3f2e8;
+  --color-police: #1d4ed8; /* badge « Vérifié police » */
+  --color-police-pale: #e4ebfb;
+  --color-whatsapp: #25d366; /* bouton de partage, reconnaissable ; texte en encre */
+
+  /* Typographie : 16 px minimum partout */
+  --font-texte: var(--font-atkinson), "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-titre: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 1.1;
+
+  /* Cible tactile minimale : 48 px (h-tap, min-h-tap, size-tap) */
+  --spacing-tap: 3rem;
+
+  /* Coins presque droits, comme une affiche imprimée */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+}
+
+html {
+  background: var(--color-papier);
+  color: var(--color-encre);
+  font-family: var(--font-texte);
+  font-size: 100%; /* respecte le réglage de taille du téléphone */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titre);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Focus clavier toujours bien visible */
+:focus-visible {
+  outline: 3px solid var(--color-encre);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

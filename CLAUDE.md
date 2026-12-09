@@ -1,0 +1,123 @@
+# Plateforme Nationale de Signalement des Disparitions : brief de développement (MVP)
+
+Nom du projet : « Plateforme Nationale de Signalement des Disparitions » (anciennement « Disparus Bénin », nom provisoire du brief d'origine `brief-disparus-benin.md`). Plateforme pour signaler rapidement une personne disparue au Bénin, partager l'avis, recevoir des informations de témoins et clore l'avis quand la personne est retrouvée.
+
+Références : note de concept et maquettes déjà validées (parcours, rôles, garde-fous). Ce brief les résume pour le code.
+
+## Principes non négociables
+
+1. **Mobile d'abord, Android bas de gamme, 3G.** Pages légères (viser moins de 200 Ko au premier chargement hors photo), aucun gros framework UI, images compressées côté client avant envoi.
+2. **Pour des personnes peu à l'aise avec le numérique.**
+   - Une seule question par écran dans le formulaire de déclaration, gros boutons (au moins 48 px de haut), texte de 16 px minimum.
+   - Chaque bouton important a une icône ET un mot. Pas de jargon : « Publier l'avis », pas « Soumettre ».
+   - Identité = numéro de téléphone + code SMS. Pas d'e-mail, pas de mot de passe.
+   - Possibilité d'enregistrer un **message vocal** à la place de la description écrite (tenue, circonstances).
+   - Messages d'erreur en langage simple, à côté du champ concerné.
+   - Prévoir dès le départ la traduction (fichiers de langue) : français d'abord, fon et yoruba ensuite.
+3. **Publication immédiate.** Un avis est en ligne dès que le numéro du déclarant est confirmé. La vérification par la police est une option qui ajoute un badge.
+4. **Partage WhatsApp au cœur du produit.** Chaque avis a une URL courte et une image d'aperçu générée automatiquement (photo, nom, âge, lieu, date) pour que le lien s'affiche bien dans WhatsApp et Facebook. Bouton « Partager sur WhatsApp » bien visible.
+5. **Sécurité des familles.** Le numéro du déclarant n'est jamais affiché. Les témoins écrivent via la plateforme. Avertissement « Ne payez jamais personne qui prétend avoir des nouvelles » sur chaque avis.
+
+## Stack
+
+- **Next.js (App Router) + TypeScript**, rendu serveur pour les pages publiques (rapides et bien partagées), installable en **PWA**.
+- **Tailwind CSS** avec des tokens de design maison (voir Design). Pas de bibliothèque de composants générique type template.
+- **Supabase** : Postgres, authentification par SMS (OTP), stockage des photos et audios, Row Level Security sur toutes les tables.
+- **Envoi des SMS** : passer par le fournisseur configuré dans Supabase Auth (Twilio pour démarrer). Isoler l'envoi pour pouvoir changer plus tard pour un agrégateur local moins cher.
+- **Images d'aperçu** : génération dynamique Open Graph via Next.js.
+- **Hébergement** : Vercel pour l'application, Supabase pour les données.
+- **Mesure d'audience** : outil respectueux de la vie privée (Plausible ou PostHog sans cookies).
+- Plus tard, l'appli mobile se fera avec Expo (React Native) sur le même backend Supabase.
+
+## Données (première version)
+
+- `profiles` : id (lié à l'utilisateur Supabase), téléphone, rôle (`public`, `moderateur`, `commissariat`, `admin`), commissariat rattaché, banni (oui/non).
+- `avis` : id, code court public (ex. BJ-0418), nom affiché, âge, sexe, photo, description texte, description audio, dernier lieu (texte + département + commune), date et heure de disparition, statut (`recherche`, `retrouve`, `retire`), niveau de confiance (`proche`, `confirme`, `verification_demandee`, `verifie_police`), commissariat vérificateur, déclarant, lien avec la personne, dates de création et de mise à jour.
+- `informations` : id, avis, texte, audio optionnel, lieu, auteur (peut être anonyme mais avec numéro confirmé), date, lue par la famille.
+- `signalements` : id, avis, motif (`faux_avis`, `harcelement`, `demande_argent`, `autre`), commentaire, auteur, statut de traitement.
+- `journal` : qui a fait quoi sur un avis (publication, vérification, retrait, retrouvé), pour la traçabilité.
+
+Règles d'accès : le public lit les avis `recherche` et `retrouve` (sans données privées) ; seul le déclarant modifie son avis ; seuls modérateurs et admins retirent un avis ou bannissent ; un commissariat ne vérifie que les avis qui le lui demandent.
+
+## Écrans du MVP
+
+Public (mobile d'abord) :
+1. Accueil : liste des avis en cours, filtre Recherchés / Retrouvés, recherche par nom ou commune, gros bouton « Signaler une disparition ».
+2. Fiche d'un avis : photo, infos, niveau de confiance, avertissement anti-arnaque, boutons « J'ai une information », « Partager sur WhatsApp », lien « Signaler cet avis ».
+3. Déclaration en plusieurs petites étapes : la personne (nom, âge, sexe), la photo, le dernier lieu et l'heure, la description (texte ou vocal), votre lien avec elle, votre numéro, le code SMS, la confirmation avec le lien à partager.
+4. « Mes avis » : le déclarant voit les informations reçues, demande la vérification police, marque la personne comme retrouvée.
+5. Envoi d'une information par un témoin (texte ou vocal), avec confirmation.
+
+Espaces internes (peuvent être plus classiques, ordinateur et mobile) :
+6. Modération : file des signalements, retirer et bannir, garder en ligne, transmettre à l'INF.
+7. Commissariat : demandes de vérification de sa zone, cases de contrôle, bouton « Valider (badge Vérifié) ».
+
+## Design (éviter l'effet « fait par une IA »)
+
+- Pas de dégradés, pas de violet, pas d'emoji, pas de cartes génériques avec ombres partout, pas d'illustrations 3D.
+- S'inspirer des **avis de recherche imprimés** que les gens connaissent déjà : fond clair, nom en grand, photo nette, bandeau de couleur franche, informations en blocs lisibles.
+- Palette : fond blanc cassé (#F6F5F2), texte presque noir (#16181D), orange brûlé pour l'alerte et l'action (#C2410C), vert pour « retrouvé » (#15803D), bleu pour « vérifié police » (#1D4ED8). Contrastes conformes WCAG AA.
+- Typographie très lisible : Atkinson Hyperlegible ou Inter pour le texte, Space Grotesk pour les titres. Polices hébergées localement.
+- Icônes simples au trait (Lucide), toujours accompagnées d'un mot.
+
+## Façon de travailler
+
+1. Commencer par initialiser le projet, le schéma Supabase (migrations SQL versionnées) et les règles d'accès.
+2. Construire d'abord le parcours public complet avec des données de démonstration, puis l'authentification par SMS, puis les espaces internes.
+3. Fichier `.env.example` documenté, README avec les étapes pour lancer en local.
+4. Tester chaque écran à 360 px de large et en réseau ralenti (3G) dans le navigateur.
+5. Me montrer chaque étape terminée avant de passer à la suivante.
+
+## Hors périmètre du MVP
+
+Alertes SMS de masse par zone, flux pour les télévisions et radios, appli sur les stores, statistiques publiques. On les prévoit dans le modèle de données sans les construire.
+
+## Décisions validées (7 décembre 2026)
+
+- **Supabase** : pas d'instance locale. Développement sur un projet hébergé « dev » ; un projet « prod » séparé est créé à l'étape 9.
+- **SMS** : numéros de test Supabase jusqu'à l'étape 6, puis Twilio.
+- **Mesure d'audience** : PostHog, sans cookies.
+- **Pause test utilisateur** après l'étape 5 (formulaire de déclaration) : préparer une version accessible depuis un vrai téléphone.
+- **Limites anti-abus** par numéro et par jour sur les avis, les informations et les signalements (étapes 6 et 7).
+
+## Décisions validées (9 décembre 2026, fin d'étape 2)
+
+- **Niveaux de confiance** : un nouvel avis est au niveau `proche`, affiché « Signalé par un proche ». `confirme` est réservé à une confirmation par une deuxième personne (fonction à construire plus tard). Si la police refuse une vérification, l'avis revient au niveau qu'il avait avant la demande.
+- **Témoins** : anonymes par défaut. Case « J'accepte que la famille me rappelle », non cochée par défaut (`informations.rappel_accepte`). La famille obtient alors le numéro par `telephone_temoin()`, et chaque consultation est journalisée.
+- **Fichiers** : au retrait d'un avis, la photo et l'audio vont dans le stockage privé `archives` (lisible par la modération), sans être supprimés. Pour un avis retrouvé, la photo publique est retirée après `parametres.delai_photo_retrouve_jours` (7 jours). Les déplacements sont mis en file dans `taches_fichiers` par un déclencheur ; la tâche serveur qui les exécute est à construire à l'étape 8 (clé secrète + tâche planifiée). En attendant, la vue `avis_affichage` masque déjà ces photos à l'affichage.
+- **Commissariats** : la liste réelle viendra plus tard ; ceux de la démonstration sont fictifs.
+
+## Décisions validées (9 décembre 2026, fin d'étape 3)
+
+- **Nom** : « Plateforme Nationale de Signalement des Disparitions » (nom court « Disparitions » pour l'icône installée).
+- **Code 404** : un avis retiré ou inconnu renvoie un vrai 404 à tous les clients. Le proxy vérifie l'existence de l'avis avant le rendu (`src/lib/existence-avis.ts`, petit cache mémoire) et renvoie vers la page 404 globale `src/app/global-not-found.tsx`, rendue côté serveur.
+- **Numéros d'urgence** (liste ARCEP, à faire confirmer par la police avant la production) : Police 117 sur chaque fiche, Brigade des mineurs 160 en plus sur les fiches de mineurs. Stockés dans `parametres` (lignes `public`), modifiables sans redéployer.
+- **Budget poids** : l'accueil et les fiches restent sous 200 Ko. Le JavaScript des étapes 5 à 7 (formulaire, audio, compression photo) n'est chargé que sur ces pages : `npm run budget` le vérifie.
+
+## Choix techniques (proposés à l'étape 1)
+
+- **URL sans préfixe de langue** (pas de `/fr/...`) pour garder des liens courts à partager. Le fichier `src/proxy.ts` réécrit en interne vers `src/app/[lang]/...` selon le cookie `langue` ; seules les langues de `ACTIVE_LOCALES` sont servies.
+- **Fichiers de langue** dans `src/i18n/messages/` (`fr.json` est la référence ; `fon.json` et `yo.json` reprennent le français pour toute clé absente).
+- **Tokens de design** dans `src/app/globals.css` (`@theme`) : la palette par défaut de Tailwind, les ombres et les tailles de texte sous 16 px sont supprimées pour qu'on ne puisse pas s'en servir par erreur.
+- **Données** : `avis` ne contient que des données publiables ; le lien avec le déclarant est dans `avis_prive`. Les changements d'état (retrouvé, vérification, retrait, bannissement) passent par des fonctions RPC (`publier_avis`, `marquer_retrouve`, `demander_verification`, `valider_verification`, `refuser_verification`, `retirer_avis`, `remettre_en_ligne`, `bannir`, `traiter_signalement`) qui vérifient le rôle et écrivent le `journal`.
+- **Droits** : tout est fermé par défaut (aucun droit automatique sur les nouvelles tables). Chaque nouvelle table ou fonction donne ses droits explicitement, et chaque nouvelle fonction fait `revoke … from public, anon`. Toute nouvelle règle d'accès s'accompagne de tests dans `supabase/tests/acces.sql` (`npm run db:test`).
+- **Clients Supabase** : `createPublicClient` (sans cookies) pour les pages publiques, `createClient` de `server.ts` pour la personne connectée, `createAdminClient` jamais pour répondre à un visiteur.
+- **Stockage** : chemins `<id utilisateur>/<id avis ou brouillon>/<fichier>` ; bucket `avis` public, bucket `informations` privé.
+- **Pages publiques** : lecture via la vue `avis_affichage` et les fonctions `use cache` de `src/lib/avis.ts` (étiquette `avis`, à invalider après chaque changement d'avis). Aucun composant client sur les pages publiques tant que ce n'est pas indispensable. Photos en `<img>` simple (déjà compressées dans le navigateur), pas d'optimisation d'image Vercel.
+- **Adresse d'un avis** : `/a/BJ-0418` ; le proxy redirige les références mal écrites (`/a/bj-418`) vers l'adresse canonique.
+- **Aperçu de partage** : image `/apercu/BJ-0418.png` (route `src/app/apercu/[fichier]/route.tsx`, affiche dessinée dans `src/og/affiche.tsx`, polices WOFF dans `src/og/polices/`). L'adresse porte `?v=` (empreinte de ce que montre l'image) pour que WhatsApp et Facebook reprennent l'aperçu quand l'avis change. Balises `og:*` et `twitter:*` complètes dans `generateMetadata` de la fiche ; `metadataBase` = `NEXT_PUBLIC_SITE_URL`.
+- **Next.js 16** : lire `node_modules/next/dist/docs/` avant d'utiliser une API (voir `AGENTS.md`).
+
+## Plan d'implémentation
+
+1. Socle du projet (Next.js, Tailwind, tokens, polices locales, traduction, PWA, `.env.example`, README).
+2. Base de données Supabase (migrations, RLS, stockage, données de démo).
+3. Parcours public en lecture (accueil, fiche d'un avis).
+4. Partage WhatsApp (URL courte, image Open Graph).
+5. Formulaire de déclaration (sans SMS). **Puis pause pour un test utilisateur réel sur téléphone.**
+6. Connexion par SMS et publication, avec limites par numéro et par jour.
+7. Témoins, signalements et « Mes avis », avec limites par numéro et par jour.
+8. Espaces internes (modération, commissariat).
+9. Finitions, PostHog, projet Supabase « prod », déploiement.
+
+Chaque étape se termine par une démo et attend la validation avant la suivante.
