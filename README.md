@@ -1,4 +1,4 @@
-# Plateforme Nationale de Signalement des Disparitions
+# Plateforme citoyenne de signalement des disparitions
 
 Plateforme pour signaler rapidement une personne disparue au Bénin, partager l'avis
 (WhatsApp en tête), recevoir les informations des témoins et clore l'avis quand la

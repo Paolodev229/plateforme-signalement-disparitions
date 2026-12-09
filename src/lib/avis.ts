@@ -1,4 +1,5 @@
 import "server-only";
+import { urlSite } from "@/lib/site";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/types";
@@ -66,7 +67,7 @@ export function urlMedia(chemin: string) {
 
 /** Adresse publique courte d'un avis, pour le partage. */
 export function urlAvis(code: string) {
-  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  const site = urlSite();
   return `${site}/a/${code}`;
 }
 

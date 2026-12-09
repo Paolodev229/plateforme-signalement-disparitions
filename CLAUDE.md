@@ -1,6 +1,6 @@
-# Plateforme Nationale de Signalement des Disparitions : brief de développement (MVP)
+# Plateforme citoyenne de signalement des disparitions : brief de développement (MVP)
 
-Nom du projet : « Plateforme Nationale de Signalement des Disparitions » (anciennement « Disparus Bénin », nom provisoire du brief d'origine `brief-disparus-benin.md`). Plateforme pour signaler rapidement une personne disparue au Bénin, partager l'avis, recevoir des informations de témoins et clore l'avis quand la personne est retrouvée.
+Nom du projet : « Plateforme citoyenne de signalement des disparitions » (anciennement « Disparus Bénin », nom provisoire du brief d'origine `brief-disparus-benin.md`). Plateforme pour signaler rapidement une personne disparue au Bénin, partager l'avis, recevoir des informations de témoins et clore l'avis quand la personne est retrouvée.
 
 Références : note de concept et maquettes déjà validées (parcours, rôles, garde-fous). Ce brief les résume pour le code.
 
@@ -89,10 +89,17 @@ Alertes SMS de masse par zone, flux pour les télévisions et radios, appli sur 
 
 ## Décisions validées (9 décembre 2026, fin d'étape 3)
 
-- **Nom** : « Plateforme Nationale de Signalement des Disparitions » (nom court « Disparitions » pour l'icône installée).
+- **Nom** : remplacé le 9 décembre (voir ci-dessous).
 - **Code 404** : un avis retiré ou inconnu renvoie un vrai 404 à tous les clients. Le proxy vérifie l'existence de l'avis avant le rendu (`src/lib/existence-avis.ts`, petit cache mémoire) et renvoie vers la page 404 globale `src/app/global-not-found.tsx`, rendue côté serveur.
 - **Numéros d'urgence** (liste ARCEP, à faire confirmer par la police avant la production) : Police 117 sur chaque fiche, Brigade des mineurs 160 en plus sur les fiches de mineurs. Stockés dans `parametres` (lignes `public`), modifiables sans redéployer.
 - **Budget poids** : l'accueil et les fiches restent sous 200 Ko. Le JavaScript des étapes 5 à 7 (formulaire, audio, compression photo) n'est chargé que sur ces pages : `npm run budget` le vérifie.
+
+## Décisions validées (9 décembre 2026, fin d'étape 4)
+
+- **Nom** : « Plateforme citoyenne de signalement des disparitions », sans le mot « Nationale » (pas de caractère officiel). Nom court « Disparitions » pour l'icône installée.
+- **Git** : dépôt GitHub privé ; un commit à chaque étape validée. `.env.local` n'est jamais commité (crochet `.githooks/pre-commit`, activé par `npm run hooks`).
+- **Déploiement de test** : Vercel, sur la base Supabase « dev », non indexé par les moteurs de recherche (`SITE_INDEXABLE` absent ⇒ noindex partout).
+- **Rapports** en français.
 
 ## Choix techniques (proposés à l'étape 1)
 

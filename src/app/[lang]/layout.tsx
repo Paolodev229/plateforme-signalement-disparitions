@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { ACTIVE_LOCALES, HTML_LANG, OG_LOCALE, isActiveLocale } from "@/i18n/config";
+import { SITE_INDEXABLE, urlSite } from "@/lib/site";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { atkinson, spaceGrotesk } from "../fonts";
 import "../globals.css";
@@ -18,7 +19,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     description: t.app.description,
     applicationName: t.app.nom,
     // Adresse publique du site : les liens d'aperçu (og:image, og:url) doivent être absolus.
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(urlSite()),
+    // Site de test : jamais dans les moteurs de recherche (voir src/lib/site.ts).
+    robots: SITE_INDEXABLE ? undefined : { index: false, follow: false },
     openGraph: { siteName: t.app.nom, locale: OG_LOCALE[lang], type: "website" },
     formatDetection: { telephone: false },
   };
