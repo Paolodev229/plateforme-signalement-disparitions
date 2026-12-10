@@ -108,7 +108,7 @@
     "titreMeta": "{statut} : {nom}",
     "pasDePhoto": "Pas de photo",
     "photoAAjouter": "Photo à ajouter",
-    "fictif": "Exemple fictif\u00a0: cette personne n'existe pas.",
+    "fictif": "Exemple fictif : cette personne n'existe pas.",
     "vuPourLaDerniereFois": {
       "feminin": "Vue pour la dernière fois",
       "masculin": "Vu pour la dernière fois",
@@ -221,12 +221,12 @@
     },
     "photo": {
       "question": "Avez-vous une photo récente de la personne ?",
-      "aide": "Une photo où l'on voit bien son visage. Elle sera visible par tous sur l'avis. Sans photo, l'avis est publié avec la mention «\u00a0Photo à ajouter\u00a0».",
+      "aide": "Une photo où l'on voit bien son visage. Elle sera visible par tous sur l'avis. Sans photo, l'avis est publié avec la mention « Photo à ajouter ».",
       "prendre": "Prendre ou choisir une photo",
       "sansPhoto": "Je n'ai pas de photo maintenant",
       "defaut": {
-        "floue": "La photo semble floue. Voulez-vous en reprendre une\u00a0?",
-        "sombre": "La photo semble trop sombre. Voulez-vous en reprendre une\u00a0?"
+        "floue": "La photo semble floue. Voulez-vous en reprendre une ?",
+        "sombre": "La photo semble trop sombre. Voulez-vous en reprendre une ?"
       },
       "reprendre": "Reprendre une photo",
       "garder": "Garder cette photo",
@@ -368,6 +368,7 @@
       "limiteJour": "Vous avez atteint le nombre maximal d'avis pour aujourd'hui avec ce numéro. Réessayez demain. En cas d'urgence, appelez la police : {numero}.",
       "compteBloque": "Ce numéro ne peut plus publier d'avis : il a été bloqué par l'équipe de modération.",
       "fichierManquant": "La photo ou le message vocal n'est pas arrivé. Réessayez.",
+      "dejaSignale": "Vous avez déjà signalé cet avis. L'équipe de modération va l'examiner.",
       "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez : votre déclaration est gardée sur ce téléphone.",
       "inconnue": "Un problème est survenu. Réessayez dans un instant."
     }
@@ -391,5 +392,129 @@
     "signaler": "Signaler",
     "mesAvis": "Mes avis",
     "aide": "Aide"
+  },
+  "temoin": {
+    "titrePage": "J'ai une information",
+    "surtitre": "Information sur {nom}",
+    "introTitre": "Vous avez vu {nom} ou vous savez quelque chose ?",
+    "introTexte": "Votre message est transmis uniquement à la famille, par la plateforme. Il n'est jamais affiché sur l'avis.",
+    "danger": "Si la personne est en danger maintenant, appelez la police : {numero}.",
+    "appeler": "Appeler la police : {numero}",
+    "commencer": "Donner mon information",
+    "description": {
+      "question": "Qu'avez-vous vu ou entendu ?",
+      "aide": "Ce que la personne portait, avec qui elle était, ce qu'elle faisait. Vous pouvez écrire ou parler.",
+      "placeholder": "Ex. : je l'ai vue hier vers 17 h devant la boutique de mon voisin, elle portait une robe jaune."
+    },
+    "lieu": {
+      "question": "Où était-ce ?",
+      "aide": "Le quartier, un lieu connu, une rue. Si vous ne savez pas, passez.",
+      "placeholder": "Ex. : marché de Zogbo, près de la mosquée",
+      "passer": "Je ne sais pas"
+    },
+    "rappel": {
+      "question": "La famille peut-elle vous rappeler ?",
+      "aide": "Votre numéro n'est jamais affiché sur l'avis. Si vous acceptez, seule la famille pourra le voir pour vous appeler.",
+      "oui": "Oui, la famille peut me rappeler",
+      "non": "Non, je reste anonyme"
+    },
+    "telephoneAide": "Vous allez recevoir un code par SMS. Votre numéro confirme que l'information vient d'une vraie personne.",
+    "envoyer": "Envoyer l'information",
+    "envoiAudio": "Envoi du message vocal…",
+    "envoi": "Envoi de l'information…",
+    "pret": "Prêt à envoyer l'information",
+    "reessayer": "Réessayer l'envoi",
+    "limiteJour": "Vous avez envoyé beaucoup d'informations aujourd'hui avec ce numéro. Réessayez demain. En cas d'urgence, appelez la police : {numero}.",
+    "compteBloque": "Ce numéro ne peut plus envoyer d'informations : il a été bloqué par l'équipe de modération.",
+    "finTitre": "Merci. Votre information a été transmise à la famille.",
+    "finTexte": "Chaque information compte. Si vous revoyez la personne, vous pouvez envoyer une autre information.",
+    "finRappel": "La famille pourra vous rappeler sur ce numéro.",
+    "finAnonyme": "Vous restez anonyme : la famille ne voit pas votre numéro.",
+    "retourAvis": "Retour à l'avis",
+    "autre": "Envoyer une autre information",
+    "plusEnRecherche": "Cet avis n'est plus en recherche : la personne a été retrouvée. Merci de votre aide."
+  },
+  "signalement": {
+    "titrePage": "Signaler cet avis",
+    "surtitre": "Avis {code}",
+    "motif": {
+      "question": "Quel est le problème avec cet avis ?",
+      "aide": "L'équipe de modération examine chaque signalement. Votre numéro n'est jamais montré à la famille.",
+      "faux_avis": "C'est un faux avis",
+      "demande_argent": "On demande de l'argent",
+      "harcelement": "Harcèlement ou insultes",
+      "autre": "Autre problème"
+    },
+    "commentaire": {
+      "question": "Voulez-vous expliquer ?",
+      "aide": "Facultatif. Ce que vous savez, en quelques mots.",
+      "placeholder": "Ex. : on m'a demandé de payer pour avoir des nouvelles.",
+      "passer": "Passer"
+    },
+    "telephoneAide": "Vous allez recevoir un code par SMS. Votre numéro évite les faux signalements ; il n'est montré qu'à l'équipe de modération.",
+    "envoyer": "Envoyer le signalement",
+    "envoi": "Envoi du signalement…",
+    "pret": "Prêt à envoyer le signalement",
+    "reessayer": "Réessayer l'envoi",
+    "limiteJour": "Vous avez signalé beaucoup d'avis aujourd'hui avec ce numéro. Réessayez demain.",
+    "compteBloque": "Ce numéro ne peut plus signaler d'avis : il a été bloqué par l'équipe de modération.",
+    "finTitre": "Merci. L'équipe de modération va examiner cet avis.",
+    "finTexte": "Si quelqu'un vous demande de l'argent pour avoir des nouvelles, ne payez pas et prévenez la police.",
+    "retourAvis": "Retour à l'avis"
+  },
+  "mesAvis": {
+    "titrePage": "Mes avis",
+    "titre": "Mes avis",
+    "connexionTitre": "Confirmez votre numéro pour voir vos avis",
+    "connexionAide": "Utilisez le numéro avec lequel vous avez publié l'avis. Vous allez recevoir un code par SMS.",
+    "ouvrir": "Voir mes avis",
+    "verification": "Vérification du code…",
+    "chargement": "Chargement de vos avis…",
+    "connecteAvec": "Numéro confirmé : {telephone}",
+    "deconnecter": "Se déconnecter",
+    "aucun": "Vous n'avez publié aucun avis avec ce numéro.",
+    "signaler": "Signaler une disparition",
+    "nonLues": {
+      "une": "1 nouvelle information",
+      "plusieurs": "{n} nouvelles informations"
+    },
+    "informations": {
+      "aucune": "Aucune information pour l'instant",
+      "une": "1 information",
+      "plusieurs": "{n} informations"
+    },
+    "statutRetire": "Retiré par la modération",
+    "retour": "Mes avis",
+    "voirAvis": "Voir l'avis public",
+    "partager": "Partager sur WhatsApp",
+    "informationsTitre": "Informations reçues",
+    "informationsAide": "Envoyées par des témoins. Vérifiez toujours avant d'agir, et ne payez jamais personne.",
+    "aucuneInfo": "Aucune information pour l'instant. Partagez l'avis le plus possible.",
+    "nouvelle": "Nouvelle",
+    "recueLe": "Reçue {quand}",
+    "lieu": "Lieu : {lieu}",
+    "anonyme": "Témoin anonyme",
+    "voirNumero": "Voir le numéro du témoin",
+    "appeler": "Appeler le témoin : {telephone}",
+    "actionsTitre": "Que voulez-vous faire ?",
+    "photoTitre": "Ajouter la photo",
+    "photoAide": "L'avis est en ligne sans photo. Une photo aide beaucoup à retrouver la personne.",
+    "photoEnvoyer": "Publier la photo",
+    "photoEnvoi": "Envoi de la photo…",
+    "photoOk": "La photo est en ligne sur l'avis.",
+    "verifTitre": "Demander la vérification par la police",
+    "verifAide": "Si vous avez porté plainte, choisissez le commissariat. Après contrôle, l'avis recevra le badge « Vérifié par la police ».",
+    "verifChoisir": "Choisissez le commissariat",
+    "verifEnvoyer": "Envoyer la demande",
+    "verifEnCours": "La vérification par la police est en cours ({commissariat}).",
+    "verifOk": "Demande envoyée au commissariat.",
+    "retrouveTitre": "La personne est retrouvée",
+    "retrouveAide": "L'avis sera marqué « Retrouvé » et ne sera plus diffusé comme une recherche. Cette action ne peut pas être annulée.",
+    "retrouveBouton": "Marquer comme retrouvée",
+    "retrouveConfirmer": "Oui, la personne est retrouvée",
+    "annuler": "Annuler",
+    "retrouveOk": "Quelle bonne nouvelle. L'avis est marqué « Retrouvé ».",
+    "erreur": "Un problème est survenu. Réessayez dans un instant.",
+    "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez."
   }
 }

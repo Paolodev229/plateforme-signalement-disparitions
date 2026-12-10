@@ -21,3 +21,16 @@ export async function annoncerPublication(code: string) {
   if (!data || Date.now() - Date.parse(data.created_at) > 10 * 60_000) return;
   revalidateTag(TAG_AVIS, "max");
 }
+
+/**
+ * Après un changement fait par la famille (retrouvé, vérification demandée, photo
+ * ajoutée) : rafraîchit l'accueil et la fiche. Même garde-fou que ci-dessus :
+ * seulement pour un avis public modifié dans les 10 dernières minutes.
+ */
+export async function annoncerChangement(code: string) {
+  const ref = normaliserCode(code);
+  if (!ref) return;
+  const { data } = await createPublicClient().from("avis").select("updated_at").eq("code", ref).maybeSingle();
+  if (!data || Date.now() - Date.parse(data.updated_at) > 10 * 60_000) return;
+  revalidateTag(TAG_AVIS, "max");
+}

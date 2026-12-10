@@ -220,7 +220,7 @@ begin
   perform pg_temp.verifier(null, 'ne modifie pas les paramètres',
     'update public.parametres set valeur = ''"999"'' where cle = ''numero_police''', 'erreur:42501');
   perform pg_temp.verifier(null, 'ne lit pas la file des fichiers', 'select count(*) from public.taches_fichiers', 'erreur:42501');
-  perform pg_temp.verifier('moderatrice', 'lit tous les paramètres', 'select count(*) from public.parametres', '4');
+  perform pg_temp.verifier('moderatrice', 'lit tous les paramètres', 'select count(*) from public.parametres', '6');
   perform pg_temp.verifier('moderatrice', 'ne lit pas la file des fichiers (tâche serveur seulement)',
     'select count(*) from public.taches_fichiers', 'erreur:42501');
   perform pg_temp.verifier('temoin', 'un nouvel avis est « signalé par un proche »',
@@ -331,6 +331,40 @@ begin
     'update public.avis set fictif = false where id = ''a0000000-0000-4000-8000-000000000001''', 'erreur:42501');
   perform pg_temp.verifier('declarante', 'déclarante : ne lit pas relance_photo_le d''un autre avis',
     'select count(*) from public.avis_prive where declarant_id <> auth.uid()', '0');
+end;
+$$;
+
+-- Étape 7 : limites du jour pour les témoins et les signalements, un signalement
+-- par personne et par avis, ajout d'une photo après publication.
+do $$
+declare
+  info constant text := 'insert into public.informations (avis_id, texte) values (' || pg_temp.a(4) || ', ''Vu au marché'')';
+  signal constant text := 'insert into public.signalements (avis_id, motif) values (' || pg_temp.a(4) || ', ''autre'')';
+  photo text := (select id from acteurs where nom = 'declarant2') || '/a0000000-0000-4000-8000-000000000010/photo.jpg';
+begin
+  update public.parametres set valeur = '0' where cle = 'limite_informations_par_jour';
+  perform pg_temp.verifier('temoin', 'information au-delà de la limite du jour refusée', info, 'erreur:53400');
+  update public.parametres set valeur = '10' where cle = 'limite_informations_par_jour';
+  perform pg_temp.verifier('temoin', 'information sous la limite acceptée', info, 'lignes:1');
+
+  update public.parametres set valeur = '0' where cle = 'limite_signalements_par_jour';
+  perform pg_temp.verifier('temoin', 'signalement au-delà de la limite du jour refusé', signal, 'erreur:53400');
+  update public.parametres set valeur = '5' where cle = 'limite_signalements_par_jour';
+  perform pg_temp.verifier('temoin', 'signalement sous la limite accepté', signal, 'lignes:1');
+  insert into public.signalements (avis_id, motif, auteur_id)
+  values ('a0000000-0000-4000-8000-000000000004', 'autre', (select id from acteurs where nom = 'temoin'));
+  perform pg_temp.verifier('temoin', 'le même avis ne se signale qu''une fois', signal, 'erreur:23505');
+
+  insert into storage.objects (bucket_id, name, owner_id)
+  values ('avis', photo, (select id from acteurs where nom = 'declarant2')::text);
+  perform pg_temp.verifier('declarante', 'ajouter_photo : refusé à qui n''a pas publié l''avis',
+    format('select public.ajouter_photo(%s, %L)', pg_temp.a(10), photo), 'erreur:42501');
+  perform pg_temp.verifier('declarant2', 'ajouter_photo : fichier absent refusé',
+    format('select public.ajouter_photo(%s, %L)', pg_temp.a(10), replace(photo, 'photo.jpg', 'autre.jpg')), 'erreur:P0002');
+  perform pg_temp.verifier('declarant2', 'ajouter_photo : photo ajoutée à un avis sans photo',
+    format('select public.ajouter_photo(%s, %L)', pg_temp.a(10), photo), 'lignes:1');
+  perform pg_temp.verifier('declarant2', 'ajouter_photo : refusé si l''avis a déjà une photo',
+    format('select public.ajouter_photo(%s, %L)', pg_temp.a(4), photo), 'erreur:P0002');
 end;
 $$;
 

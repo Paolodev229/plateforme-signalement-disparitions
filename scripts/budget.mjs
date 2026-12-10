@@ -57,7 +57,13 @@ async function mesurer(chemin) {
 const accueil = (await telecharger("/")).toString("utf8");
 const code = /href="\/a\/(BJ-\d+)"/.exec(accueil)?.[1];
 // /signaler : le formulaire (étape 5) ; la photo et le micro sont chargés à la demande, en plus.
-const pages = ["/", "/?statut=retrouve", ...(code ? [`/a/${code}`] : []), "/signaler"];
+const pages = [
+  "/",
+  "/?statut=retrouve",
+  ...(code ? [`/a/${code}`, `/a/${code}/information`, `/a/${code}/signaler`] : []),
+  "/signaler",
+  "/mes-avis",
+];
 
 const ko = (n) => (n / 1024).toFixed(1).padStart(6);
 let depasse = false;

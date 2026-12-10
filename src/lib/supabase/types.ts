@@ -626,6 +626,10 @@ export type Database = {
       }
     }
     Functions: {
+      ajouter_photo: {
+        Args: { p_avis: string; p_photo_path: string }
+        Returns: undefined
+      }
       bannir: {
         Args: { p_banni?: boolean; p_motif?: string; p_profile: string }
         Returns: undefined

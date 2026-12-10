@@ -12,18 +12,19 @@ export type ErreurEnvoi =
   | "limiteJour"
   | "compteBloque"
   | "fichierManquant"
+  | "dejaSignale"
   | "reseau"
   | "inconnue";
 
-type Resultat<T = void> = ({ ok: true } & (T extends void ? unknown : { valeur: T })) | { ok: false; erreur: ErreurEnvoi; detail?: string };
+export type Resultat<T = void> = ({ ok: true } & (T extends void ? unknown : { valeur: T })) | { ok: false; erreur: ErreurEnvoi; detail?: string };
 
 let client: ReturnType<typeof createClient> | null = null;
-const supabase = () => (client ??= createClient());
+export const supabase = () => (client ??= createClient());
 
 /** Supabase garde le numéro sans « + » : « 2290197123456 ». */
 const memeNumero = (a?: string | null, b?: string | null) => !!a && !!b && a.replace(/^\+/, "") === b.replace(/^\+/, "");
 
-const horsLigne = (e: unknown) =>
+export const horsLigne = (e: unknown) =>
   (typeof navigator !== "undefined" && !navigator.onLine) ||
   (e instanceof TypeError && /fetch|network|load/i.test(e.message));
 
@@ -60,7 +61,7 @@ export async function verifierCode(telephone: string, code: string): Promise<Res
   }
 }
 
-const EXTENSIONS: Record<string, string> = {
+export const EXTENSIONS: Record<string, string> = {
   "audio/webm": "webm",
   "audio/ogg": "ogg",
   "audio/mp4": "m4a",

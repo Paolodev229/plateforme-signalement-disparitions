@@ -112,6 +112,13 @@ Une question par écran, retour possible avec le bouton « Retour » du téléph
 
 Pour brancher un vrai fournisseur (Twilio ou un agrégateur local), seul le point d'envoi change : remplacer la fonction `envoyer_sms` ou pointer le hook vers une route HTTP. Les numéros de test devront être retirés du projet « prod ».
 
+## Témoins, signalements et « Mes avis »
+
+- `/a/BJ-0418/information` : un témoin écrit ou enregistre un message, indique le lieu, accepte ou non d'être rappelé (non par défaut), puis confirme son numéro par SMS. L'information n'est jamais affichée sur l'avis.
+- `/a/BJ-0418/signaler` : faux avis, demande d'argent, harcèlement ou autre, avec une explication facultative ; numéro confirmé par SMS ; un seul signalement par personne et par avis.
+- `/mes-avis` : le déclarant confirme son numéro, voit ses avis et les informations reçues (marquées lues à l'ouverture, numéro du témoin seulement s'il a accepté, consultation journalisée), ajoute la photo d'un avis publié sans photo, demande la vérification à un commissariat, marque la personne retrouvée.
+- Limites par jour : `limite_informations_par_jour` (10) et `limite_signalements_par_jour` (5) dans `parametres`.
+
 ## Budget de poids (3G)
 
 L'accueil et les fiches doivent rester sous 200 Ko au premier chargement (hors photo). Le JavaScript du formulaire, de l'enregistrement audio et de la compression photo (étapes 5 à 7) ne doit être importé que par les pages qui s'en servent (`/signaler`, `/a/[code]/information`, « Mes avis »), jamais par la mise en page commune ni par un composant des pages publiques. `npm run budget` le vérifie.
