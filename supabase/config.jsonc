@@ -316,7 +316,9 @@
       "test_otp": {
         "2290100000001": "123456",
         "2290100000002": "123456",
-        "2290100000003": "123456"
+        "2290100000003": "123456",
+        "2290100000004": "123456",
+        "2290100000005": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
@@ -458,6 +460,11 @@
       // Allow dynamic client registration
       "allow_dynamic_registration": false
     }
+  },
+
+  // Tâche des fichiers : appelée par pg_cron avec un secret partagé (pas de jeton utilisateur).
+  "functions": {
+    "taches-fichiers": { "verify_jwt": false }
   },
 
   "edge_runtime": {

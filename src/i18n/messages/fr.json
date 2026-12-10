@@ -516,5 +516,90 @@
     "retrouveOk": "Quelle bonne nouvelle. L'avis est marqué « Retrouvé ».",
     "erreur": "Un problème est survenu. Réessayez dans un instant.",
     "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez."
+  },
+  "interne": {
+    "connexionAide": "Espace réservé à l'équipe de modération et aux commissariats. Confirmez votre numéro : vous allez recevoir un code par SMS.",
+    "ouvrir": "Ouvrir l'espace",
+    "verification": "Vérification du code…",
+    "chargement": "Chargement…",
+    "connecteAvec": "Connecté avec le {telephone}",
+    "deconnecter": "Se déconnecter",
+    "reserve": "Cet espace est réservé. Votre numéro n'a pas accès à cette page.",
+    "bloque": "Ce compte est bloqué. Contactez un administrateur.",
+    "accueil": "Retour à l'accueil",
+    "reseau": "Pas de connexion. Vérifiez votre réseau, puis réessayez.",
+    "erreur": "L'action n'a pas pu être faite. Rechargez la page et réessayez.",
+    "actualiser": "Actualiser",
+    "fictif": "Exemple fictif",
+    "publieLe": "Publié le {date}",
+    "disparuLe": "Disparu(e) le {date}",
+    "lieu": "Dernier lieu : {lieu}",
+    "voirAvis": "Voir l'avis public",
+    "voirNumero": "Voir le numéro du déclarant",
+    "appeler": "Appeler le déclarant : {telephone}",
+    "consultationJournal": "Chaque consultation du numéro est enregistrée.",
+    "sansDescription": "Pas de description écrite."
+  },
+  "moderation": {
+    "titrePage": "Modération",
+    "titre": "Modération",
+    "connexionTitre": "Modération : confirmez votre numéro",
+    "onglets": {
+      "file": "Signalements",
+      "retires": "Avis retirés"
+    },
+    "aucun": "Aucun signalement en attente.",
+    "nombre": {
+      "un": "1 signalement",
+      "plusieurs": "{n} signalements"
+    },
+    "recuLe": "Reçu le {date}",
+    "sansCommentaire": "Sans explication.",
+    "decisionTitre": "Votre décision",
+    "garder": "Garder en ligne",
+    "retirer": "Retirer l'avis",
+    "transmettre": "Transmettre à l'INF",
+    "transmettreAide": "Pour une situation grave (demande d'argent, menace). L'avis reste en ligne ; le dossier est noté comme transmis.",
+    "motifRetrait": "Motif du retrait (obligatoire)",
+    "motifNote": "Note (facultatif)",
+    "motifPlaceholder": "Ex. : photo d'une autre personne, numéro qui demande de l'argent…",
+    "motifManquant": "Indiquez le motif du retrait.",
+    "bannir": "Bloquer aussi le compte du déclarant",
+    "bannirAide": "Il ne pourra plus publier, ni envoyer d'information.",
+    "confirmer": "Confirmer : {decision}",
+    "annuler": "Annuler",
+    "fait": "Décision enregistrée.",
+    "remettre": "Remettre en ligne",
+    "remettreFait": "Avis remis en ligne.",
+    "aucunRetire": "Aucun avis retiré.",
+    "photoArchivee": "Photo aux archives (non publique)"
+  },
+  "commissariat": {
+    "titrePage": "Commissariat",
+    "titre": "Demandes de vérification",
+    "connexionTitre": "Commissariat : confirmez votre numéro",
+    "sousTitre": "{commissariat}",
+    "aucune": "Aucune demande de vérification pour votre commissariat.",
+    "nombre": {
+      "une": "1 demande",
+      "plusieurs": "{n} demandes"
+    },
+    "controlesTitre": "Contrôles avant validation",
+    "controles": {
+      "plainte": "Une plainte ou une déclaration a été enregistrée",
+      "declarant": "L'identité du déclarant a été vérifiée",
+      "photo": "La photo correspond à la personne disparue",
+      "infos": "Le nom, l'âge et le lieu correspondent à la plainte"
+    },
+    "controlesManquants": "Cochez les quatre contrôles pour valider.",
+    "valider": "Valider (badge Vérifié)",
+    "validerFait": "Avis vérifié : le badge « Vérifié par la police » est affiché.",
+    "refuser": "Refuser la vérification",
+    "refuserAide": "L'avis reste en ligne, sans badge. Le déclarant pourra refaire une demande.",
+    "motifRefus": "Motif du refus (obligatoire)",
+    "motifManquant": "Indiquez le motif du refus.",
+    "confirmerRefus": "Confirmer le refus",
+    "annuler": "Annuler",
+    "refusFait": "Vérification refusée."
   }
 }

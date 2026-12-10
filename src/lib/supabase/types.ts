@@ -698,6 +698,7 @@ export type Database = {
         Args: { p_avis: string; p_motif: string }
         Returns: undefined
       }
+      telephone_declarant: { Args: { p_avis: string }; Returns: string }
       telephone_temoin: { Args: { p_information: string }; Returns: string }
       traiter_signalement: {
         Args: {
@@ -707,6 +708,15 @@ export type Database = {
           p_signalement: string
         }
         Returns: undefined
+      }
+      traiter_signalements_avis: {
+        Args: {
+          p_avis: string
+          p_bannir_declarant?: boolean
+          p_decision: Database["public"]["Enums"]["statut_signalement"]
+          p_motif?: string
+        }
+        Returns: number
       }
       valider_verification: {
         Args: { p_avis: string; p_controles?: Json }
@@ -726,6 +736,7 @@ export type Database = {
         | "signalement_traite"
         | "bannissement"
         | "telephone_temoin_consulte"
+        | "telephone_declarant_consulte"
       lien_personne:
         | "parent"
         | "enfant"
@@ -893,6 +904,7 @@ export const Constants = {
         "signalement_traite",
         "bannissement",
         "telephone_temoin_consulte",
+        "telephone_declarant_consulte",
       ],
       lien_personne: [
         "parent",

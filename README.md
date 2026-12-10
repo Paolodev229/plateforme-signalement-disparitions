@@ -119,6 +119,24 @@ Pour brancher un vrai fournisseur (Twilio ou un agrégateur local), seul le poin
 - `/mes-avis` : le déclarant confirme son numéro, voit ses avis et les informations reçues (marquées lues à l'ouverture, numéro du témoin seulement s'il a accepté, consultation journalisée), ajoute la photo d'un avis publié sans photo, demande la vérification à un commissariat, marque la personne retrouvée.
 - Limites par jour : `limite_informations_par_jour` (10) et `limite_signalements_par_jour` (5) dans `parametres`.
 
+## Espaces internes (modération, commissariat)
+
+- `/moderation` (rôles `moderateur` et `admin`) : signalements en attente regroupés par avis, numéro du déclarant à la demande (consultation journalisée), décision pour tous les signalements de l'avis : garder en ligne, retirer (motif obligatoire), transmettre à l'INF, avec blocage du déclarant si besoin. Onglet « Avis retirés » avec remise en ligne ; les photos archivées s'affichent par adresse signée.
+- `/commissariat` (rôle `commissariat`) : demandes de vérification adressées à ce commissariat, numéro du déclarant, quatre contrôles à cocher puis « Valider (badge Vérifié) », ou refus avec motif (l'avis revient à son niveau d'avant la demande).
+- Comptes de démonstration (« dev ») : `01 00 00 00 04` modérateur, `01 00 00 00 05` commissariat central de Parakou, code `123456`. Le rôle se donne avec `supabase/demo/equipe.sql` après une première connexion.
+- Les écrans ne sont qu'un confort : chaque lecture et chaque action est vérifiée par la base (RLS et fonctions RPC, testées dans `supabase/tests/acces.sql`).
+
+## Tâche des fichiers (archives, photos des personnes retrouvées)
+
+La base met en file les déplacements de fichiers (`taches_fichiers`) : avis retiré → photo et vocal vers le stockage privé `archives` ; avis remis en ligne → retour ; 7 jours après « retrouvé » → photo publique archivée. Rien n'est supprimé.
+
+- Toutes les 10 minutes, `pg_cron` lance `prive.lancer_taches_fichiers()`, qui appelle la fonction Supabase `taches-fichiers` (`supabase/functions/taches-fichiers`) s'il y a du travail. La fonction utilise la clé de service, qui ne quitte jamais Supabase ; elle n'a que les droits nécessaires (lecture de la file et des chemins, écriture du résultat).
+- Mise en place, une fois par projet (déjà faite sur « dev ») :
+  1. `npx supabase functions deploy taches-fichiers --no-verify-jwt`
+  2. Générer un secret (`openssl rand -hex 32`) et le donner à la fonction : `npx supabase secrets set TACHES_FICHIERS_SECRET=…`
+  3. Le mettre aussi dans Vault avec l'adresse de la fonction (éditeur SQL) : `select vault.create_secret('<secret>', 'taches_fichiers_secret'); select vault.create_secret('https://<projet>.supabase.co/functions/v1/taches-fichiers', 'taches_fichiers_url');`
+- Sans ces deux secrets dans Vault, la tâche planifiée ne fait rien. Une tâche en échec est retentée (5 fois au plus) ; l'erreur est notée dans `taches_fichiers.erreur`.
+
 ## Budget de poids (3G)
 
 L'accueil et les fiches doivent rester sous 200 Ko au premier chargement (hors photo). Le JavaScript du formulaire, de l'enregistrement audio et de la compression photo (étapes 5 à 7) ne doit être importé que par les pages qui s'en servent (`/signaler`, `/a/[code]/information`, « Mes avis »), jamais par la mise en page commune ni par un composant des pages publiques. `npm run budget` le vérifie.

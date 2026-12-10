@@ -368,6 +368,36 @@ begin
 end;
 $$;
 
+-- Étape 8 : décision groupée de la modération, numéro du déclarant pour le
+-- contrôle police, tâche des fichiers réservée au serveur.
+do $$
+declare
+  verif constant text := quote_literal((select id::text from public.avis
+    where confiance = 'verification_demandee' and commissariat_id = 'c0000000-0000-4000-8000-000000000003' limit 1));
+  tel constant text := 'select public.telephone_declarant(' || verif || ')';
+  traiter constant text := 'select public.traiter_signalements_avis(' || pg_temp.a(4) || ', ';
+begin
+  perform pg_temp.verifier(null, 'numéro du déclarant : refusé à un visiteur', tel, 'erreur:42501');
+  perform pg_temp.verifier('temoin', 'numéro du déclarant : refusé au public', tel, 'erreur:42501');
+  perform pg_temp.verifier('police_cal', 'numéro du déclarant : refusé à un autre commissariat', tel, 'erreur:42501');
+  perform pg_temp.verifier('police_pn', 'numéro du déclarant : donné au commissariat sollicité', tel, 'lignes:1');
+  perform pg_temp.verifier('moderatrice', 'numéro du déclarant : donné à la modération', tel, 'lignes:1');
+
+  perform pg_temp.verifier('temoin', 'décision groupée : refusée au public',
+    traiter || '''garde_en_ligne'')', 'erreur:42501');
+  perform pg_temp.verifier('police_pn', 'décision groupée : refusée à un commissariat',
+    traiter || '''garde_en_ligne'')', 'erreur:42501');
+  perform pg_temp.verifier('moderatrice', 'décision groupée : retrait sans motif refusé',
+    traiter || '''avis_retire'')', 'erreur:22023');
+  perform pg_temp.verifier('moderatrice', 'décision groupée : retrait avec motif',
+    traiter || '''avis_retire'', false, ''Faux avis'')', 'lignes:1');
+  perform pg_temp.verifier('moderatrice', 'décision groupée : avis sans signalement en attente',
+    'select public.traiter_signalements_avis(' || pg_temp.a(2) || ', ''garde_en_ligne'')', 'erreur:P0002');
+  perform pg_temp.verifier('moderatrice', 'tâche des fichiers : non appelable par l''équipe',
+    'select prive.lancer_taches_fichiers()', 'erreur:42501');
+end;
+$$;
+
 -- Un numéro d'urgence invalide est refusé par la base.
 do $$
 declare v text;

@@ -63,6 +63,8 @@ const pages = [
   ...(code ? [`/a/${code}`, `/a/${code}/information`, `/a/${code}/signaler`] : []),
   "/signaler",
   "/mes-avis",
+  "/moderation",
+  "/commissariat",
 ];
 
 const ko = (n) => (n / 1024).toFixed(1).padStart(6);

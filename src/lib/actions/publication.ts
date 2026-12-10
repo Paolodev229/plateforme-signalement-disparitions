@@ -2,6 +2,7 @@
 
 import { revalidateTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { createClient } from "@/lib/supabase/server";
 import { TAG_AVIS, normaliserCode } from "@/lib/avis";
 
 /**
@@ -24,13 +25,15 @@ export async function annoncerPublication(code: string) {
 
 /**
  * Après un changement fait par la famille (retrouvé, vérification demandée, photo
- * ajoutée) : rafraîchit l'accueil et la fiche. Même garde-fou que ci-dessus :
- * seulement pour un avis public modifié dans les 10 dernières minutes.
+ * ajoutée), la modération (retrait, remise en ligne) ou un commissariat (badge) :
+ * rafraîchit l'accueil et la fiche. Même garde-fou que ci-dessus : seulement pour
+ * un avis modifié dans les 10 dernières minutes. La lecture se fait avec la session
+ * de la personne, pour que la modération voie aussi un avis qu'elle vient de retirer.
  */
 export async function annoncerChangement(code: string) {
   const ref = normaliserCode(code);
   if (!ref) return;
-  const { data } = await createPublicClient().from("avis").select("updated_at").eq("code", ref).maybeSingle();
+  const { data } = await (await createClient()).from("avis").select("updated_at").eq("code", ref).maybeSingle();
   if (!data || Date.now() - Date.parse(data.updated_at) > 10 * 60_000) return;
   revalidateTag(TAG_AVIS, "max");
 }
