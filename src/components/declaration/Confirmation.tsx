@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lienWhatsapp } from "@/lib/partage";
 import Link from "next/link";
 import { Check, Copy, Eye, House, MessageSquare, RotateCcw, Share2, ShieldCheck } from "lucide-react";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -112,7 +113,7 @@ export default function Confirmation({
 
         <div className="flex flex-col gap-2.5">
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+            href={lienWhatsapp(message, "confirmation", code)}
             className="inline-flex min-h-bouton items-center justify-center gap-2.5 rounded-md bg-surface px-5 text-lg font-bold text-encre no-underline"
           >
             <MessageSquare aria-hidden="true" className="size-6 shrink-0" strokeWidth={2.25} />
@@ -140,7 +141,8 @@ export default function Confirmation({
             <ShieldCheck aria-hidden="true" className="size-5 text-encre" strokeWidth={2.4} />
           </span>
           <p className="text-sm text-[#e7e2db]">
-            <strong className="text-surface">{t.plainteTitre}</strong> {t.plainteTexte}
+            <strong className="text-surface">{t.plainteTitre}</strong>{" "}
+            {t.plainteTexte}
           </p>
         </div>
 
@@ -162,4 +164,3 @@ export default function Confirmation({
     </div>
   );
 }
-

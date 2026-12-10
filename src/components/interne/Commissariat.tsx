@@ -26,7 +26,13 @@ export function Commissariat({
   numeroPolice: string;
 }) {
   return (
-    <Acces textes={textes} titreConnexion={t.connexionTitre} roles={["commissariat"]} numeroPolice={numeroPolice}>
+    <Acces
+      textes={textes}
+      titreConnexion={t.connexionTitre}
+      titreConnexionEmail={t.connexionTitreEmail}
+      roles={["commissariat"]}
+      numeroPolice={numeroPolice}
+    >
       {(profil) => (
         <Espace
           commissariatId={profil.commissariatId!}

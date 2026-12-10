@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { ErreurEnvoi } from "@/lib/client/publication";
-import { EcranCode, EcranTelephone, type Commun } from "@/components/declaration/Connexion";
+import { EcranCode, EcranIdentifiant, type Commun } from "@/components/declaration/Connexion";
 import { textesConnexion, useConnexion } from "@/components/declaration/connexion-etat";
 import { Bouton, Ecran, champTexte, remplir } from "@/components/declaration/ui";
 import { SignatureDrapeau } from "@/components/SignatureDrapeau";
@@ -121,7 +121,7 @@ export function FormulaireSignalement({
 
     case "telephone":
       return (
-        <EcranTelephone
+        <EcranIdentifiant
           key="telephone"
           t={tc}
           commun={commun}

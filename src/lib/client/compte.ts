@@ -28,10 +28,10 @@ async function utilisateur() {
   return data.session?.user ?? null;
 }
 
-/** Numéro confirmé sur ce téléphone (session en cours), ou null. */
+/** Numéro (ou adresse e-mail) confirmé sur ce téléphone (session en cours), ou null. */
 export async function numeroConnecte(): Promise<string | null> {
   const u = await utilisateur();
-  return u?.phone ? `+${u.phone.replace(/^\+/, "")}` : null;
+  return u?.phone ? `+${u.phone.replace(/^\+/, "")}` : (u?.email ?? null);
 }
 
 export async function deconnecter() {
@@ -45,6 +45,8 @@ export function envoyerInformation(i: {
   texte: string;
   lieu: string;
   rappel: boolean;
+  /** Numéro de rappel, quand l'identité est un e-mail. */
+  telephoneRappel?: string | null;
   audio: Blob | null;
 }): Promise<Resultat> {
   return attraper(async () => {
@@ -64,6 +66,7 @@ export function envoyerInformation(i: {
       lieu_texte: i.lieu.trim() || null,
       audio_path: cheminAudio,
       rappel_accepte: i.rappel,
+      telephone_rappel: (i.rappel && i.telephoneRappel) || null,
       anonyme: !i.rappel,
     });
     return error ? { ok: false, erreur: erreurBase(error), detail: error.message } : { ok: true };

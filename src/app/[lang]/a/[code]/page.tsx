@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lienWhatsapp as lienPartage } from "@/lib/partage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ChevronLeft, Clock, Flag, FlaskConical, MapPin, MessageCircle, Share, ShieldCheck } from "lucide-react";
@@ -114,7 +115,7 @@ function ContenuFiche({
         commune: avis.commune_nom!,
         url,
       });
-  const lienWhatsapp = `https://wa.me/?text=${encodeURIComponent(texteDePartage)}`;
+  const lienWhatsapp = lienPartage(texteDePartage, "fiche", avis.code!);
 
   return (
     <main className="mx-auto max-w-xl pb-32">

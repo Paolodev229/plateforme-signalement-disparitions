@@ -1,0 +1,10 @@
+<!-- Code de connexion envoyé par e-mail (modèles « confirmation » et « magic_link » de Supabase Auth).
+     Gardé très simple : lisible sur un petit téléphone, sans image ni lien à cliquer. -->
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: #111111; max-width: 480px;">
+  <p style="margin: 0 0 16px;">Bonjour,</p>
+  <p style="margin: 0 0 16px;">Voici votre code pour la Plateforme citoyenne de signalement des disparitions :</p>
+  <p style="margin: 0 0 16px; font-size: 32px; font-weight: bold; letter-spacing: 6px;">{{ .Token }}</p>
+  <p style="margin: 0 0 16px;">Tapez ce code sur la page ouverte dans votre téléphone. Il est valable 10 minutes.</p>
+  <p style="margin: 0 0 16px;">Si vous n'avez rien demandé, ignorez ce message.</p>
+  <p style="margin: 0; color: #6b655e; font-size: 14px;">Ne payez jamais personne qui prétend avoir des nouvelles d'une personne disparue.</p>
+</div>

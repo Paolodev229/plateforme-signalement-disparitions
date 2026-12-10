@@ -267,9 +267,9 @@
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1m0s",
       // Number of characters used in the email OTP.
-      "otp_length": 8,
+      "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      "otp_expiry": 600,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -282,11 +282,16 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
+      // Code de connexion par e-mail (en attendant WhatsApp) : un code à 6 chiffres, pas de lien.
+      // À décommenter une fois un SMTP configuré (le plan gratuit refuse les modèles sans SMTP).
       // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
+      //   "confirmation": {
+      //     "subject": "Votre code : {{ .Token }}",
+      //     "content_path": "./supabase/templates/code.html"
+      //   },
+      //   "magic_link": {
+      //     "subject": "Votre code : {{ .Token }}",
+      //     "content_path": "./supabase/templates/code.html"
       //   }
       // },
 

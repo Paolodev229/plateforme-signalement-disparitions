@@ -1,4 +1,4 @@
-// Connexion par SMS et publication d'un avis, depuis le navigateur.
+// Connexion par code (SMS ou e-mail) et publication d'un avis, depuis le navigateur.
 // Chargé à la demande (import dynamique) : la bibliothèque Supabase ne pèse
 // que sur le formulaire, au moment où l'on demande le code.
 import { createClient } from "@/lib/supabase/browser";
@@ -13,10 +13,13 @@ export type ErreurEnvoi =
   | "compteBloque"
   | "fichierManquant"
   | "dejaSignale"
+  | "emailRefuse"
   | "reseau"
   | "inconnue";
 
-export type Resultat<T = void> = ({ ok: true } & (T extends void ? unknown : { valeur: T })) | { ok: false; erreur: ErreurEnvoi; detail?: string };
+export type Resultat<T = void> =
+  | ({ ok: true } & (T extends void ? unknown : { valeur: T }))
+  | { ok: false; erreur: ErreurEnvoi; detail?: string };
 
 let client: ReturnType<typeof createClient> | null = null;
 export const supabase = () => (client ??= createClient());
@@ -33,29 +36,59 @@ function erreurAuth(e: { status?: number; code?: string; message?: string }): Er
   if (e.code === "otp_expired" || e.code === "invalid_credentials" || e.status === 403) return "codeInvalide";
   if (e.status === 503 || e.code === "phone_provider_disabled" || e.code === "sms_send_failed") return "smsIndisponible";
   if (e.code === "user_banned") return "compteBloque";
+  if (e.code === "email_address_invalid") return "emailRefuse";
   if (e.status === 0 || e.message?.includes("fetch")) return "reseau";
   return "inconnue";
 }
 
-/** Déjà connecté avec ce numéro sur ce téléphone ? Alors pas besoin d'un nouveau code. */
-export async function dejaConnecte(telephone: string) {
+/** Déjà connecté avec ce numéro (ou cette adresse) sur ce téléphone ? Alors pas besoin d'un nouveau code. */
+export async function dejaConnecte(identifiant: string) {
   const { data } = await supabase().auth.getSession();
-  return memeNumero(data.session?.user.phone, telephone);
+  const u = data.session?.user;
+  return identifiant.includes("@")
+    ? !!u?.email && u.email.toLowerCase() === identifiant
+    : memeNumero(u?.phone, identifiant);
 }
 
-export async function envoyerCode(telephone: string): Promise<Resultat> {
+/** Code par SMS, ou par e-mail si l'identifiant est une adresse. */
+export async function envoyerCode(identifiant: string): Promise<Resultat> {
   try {
-    const { error } = await supabase().auth.signInWithOtp({ phone: telephone, options: { channel: "sms" } });
-    return error ? { ok: false, erreur: erreurAuth(error), detail: error.message } : { ok: true };
+    const { error } = identifiant.includes("@")
+      ? await supabase().auth.signInWithOtp({
+          email: identifiant,
+          options: { shouldCreateUser: true },
+        })
+      : await supabase().auth.signInWithOtp({
+          phone: identifiant,
+          options: { channel: "sms" },
+        });
+    return error
+      ? { ok: false, erreur: erreurAuth(error), detail: error.message }
+      : { ok: true };
   } catch (e) {
     return { ok: false, erreur: horsLigne(e) ? "reseau" : "inconnue" };
   }
 }
 
-export async function verifierCode(telephone: string, code: string): Promise<Resultat> {
+export async function verifierCode(
+  identifiant: string,
+  code: string,
+): Promise<Resultat> {
   try {
-    const { error } = await supabase().auth.verifyOtp({ phone: telephone, token: code, type: "sms" });
-    return error ? { ok: false, erreur: erreurAuth(error), detail: error.message } : { ok: true };
+    const { error } = identifiant.includes("@")
+      ? await supabase().auth.verifyOtp({
+          email: identifiant,
+          token: code,
+          type: "email",
+        })
+      : await supabase().auth.verifyOtp({
+          phone: identifiant,
+          token: code,
+          type: "sms",
+        });
+    return error
+      ? { ok: false, erreur: erreurAuth(error), detail: error.message }
+      : { ok: true };
   } catch (e) {
     return { ok: false, erreur: horsLigne(e) ? "reseau" : "inconnue" };
   }
@@ -114,6 +147,8 @@ export async function publier(
       p_description: b.description || undefined,
       p_description_audio_path: cheminAudio ?? undefined,
       p_photo_path: cheminPhoto ?? undefined,
+      // Contact pour la police et la modération (obligatoire si l'identité est un e-mail).
+      p_telephone_contact: b.telephone || undefined,
     });
     if (error) {
       const erreur: ErreurEnvoi =

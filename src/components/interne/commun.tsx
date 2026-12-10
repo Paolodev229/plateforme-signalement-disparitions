@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { AvisInterne, Role } from "@/lib/client/equipe";
 import { telephoneLisible } from "@/lib/declaration";
 import { dateCourte, heure } from "@/lib/format";
-import { EcranCode, EcranTelephone, type Commun } from "@/components/declaration/Connexion";
+import { EcranCode, EcranIdentifiant, type Commun } from "@/components/declaration/Connexion";
 import { textesConnexion, useConnexion } from "@/components/declaration/connexion-etat";
 import { Bouton, MessageErreur, remplir } from "@/components/declaration/ui";
 
@@ -40,12 +40,14 @@ export type Profil = {
 export function Acces({
   textes,
   titreConnexion,
+  titreConnexionEmail,
   roles,
   numeroPolice,
   children,
 }: {
   textes: TextesInterne;
   titreConnexion: string;
+  titreConnexionEmail: string;
   roles: Role[];
   numeroPolice: string;
   children: (p: Profil) => ReactNode;
@@ -97,7 +99,9 @@ export function Acces({
   if (phase === "telephone")
     return (
       <div className="mx-auto max-w-xl">
-        <EcranTelephone
+        <EcranIdentifiant
+          question={titreConnexionEmail}
+          aideEmail={t.connexionAideEmail}
           key="telephone"
           t={{ ...tc, telephone: { ...tc.telephone, question: titreConnexion } }}
           commun={{ ...commun, onRetour: undefined }}
@@ -182,7 +186,13 @@ export function BarreEspace({
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl">{titre}</h1>
         {sousTitre && <p className="font-bold">{sousTitre}</p>}
-        <p className="text-sm text-gris">{remplir(t.connecteAvec, { telephone: telephoneLisible(profil.numero) })}</p>
+        <p className="text-sm text-gris">
+          {remplir(t.connecteAvec, {
+            telephone: profil.numero.includes("@")
+              ? profil.numero
+              : telephoneLisible(profil.numero),
+          })}
+        </p>
       </div>
       <div className="flex gap-2">
         <button
@@ -255,8 +265,10 @@ export function FicheInterne({
           {remplir(t.lieu, { lieu: `${avis.lieu_texte}, ${avis.commune}` })}
           <br />
           <span className="text-sm text-gris">
-            {remplir(t.disparuLe, { date: `${dateCourte(avis.disparu_le, lang)}, ${heure(avis.disparu_le, lang)}` })} ·{" "}
-            {remplir(t.publieLe, { date: dateCourte(avis.created_at, lang) })}
+            {remplir(t.disparuLe, {
+              date: `${dateCourte(avis.disparu_le, lang)}, ${heure(avis.disparu_le, lang)}`,
+            })}{" "}
+            · {remplir(t.publieLe, { date: dateCourte(avis.created_at, lang) })}
           </span>
         </span>
       </p>

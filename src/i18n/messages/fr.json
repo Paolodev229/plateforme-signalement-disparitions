@@ -312,7 +312,8 @@
       "indicatif": "+229",
       "exemple": "01 97 12 34 56",
       "recevoir": "Recevoir le code",
-      "envoi": "Envoi du code…"
+      "envoi": "Envoi du code…",
+      "aideContact": "Il n'est jamais affiché sur l'avis. La police ou l'équipe de modération pourront vous appeler pour vérifier."
     },
     "code": {
       "question": "Tapez le code reçu par SMS",
@@ -326,7 +327,11 @@
       "renvoye": "Un nouveau code a été envoyé.",
       "autreNumero": "Changer de numéro",
       "dejaConnecte": "Ce numéro est déjà confirmé sur ce téléphone.",
-      "reessayer": "Réessayer la publication"
+      "reessayer": "Réessayer la publication",
+      "questionEmail": "Tapez le code reçu par e-mail",
+      "aideEmail": "Le code a été envoyé à {email}. Regardez aussi dans les courriers indésirables (spam).",
+      "autreEmail": "Changer d'adresse e-mail",
+      "dejaConnecteEmail": "Cette adresse est déjà confirmée sur ce téléphone."
     },
     "fin": {
       "titre": "L'avis {de}{prenom} est en ligne.",
@@ -359,18 +364,25 @@
       "heureFuture": "Cette heure n'est pas encore passée. Vérifiez l'heure.",
       "descriptionManquante": "Écrivez une description ou enregistrez un message vocal.",
       "descriptionLongue": "La description est trop longue (2000 caractères au maximum).",
-      "telephoneInvalide": "Ce numéro n'est pas valide. Il doit avoir 10 chiffres et commencer par 01."
+      "telephoneInvalide": "Ce numéro n'est pas valide. Il doit avoir 10 chiffres et commencer par 01.",
+      "emailInvalide": "Écrivez une adresse e-mail complète, par exemple nom@exemple.com."
     },
     "envoi": {
-      "smsIndisponible": "Le SMS n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+      "smsIndisponible": "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
       "smsTropTot": "Un code vient d'être envoyé. Attendez une minute avant d'en demander un autre.",
-      "codeInvalide": "Ce code n'est pas le bon ou il a expiré. Vérifiez le SMS, ou demandez un nouveau code.",
-      "limiteJour": "Vous avez atteint le nombre maximal d'avis pour aujourd'hui avec ce numéro. Réessayez demain. En cas d'urgence, appelez la police : {numero}.",
-      "compteBloque": "Ce numéro ne peut plus publier d'avis : il a été bloqué par l'équipe de modération.",
+      "codeInvalide": "Ce code n'est pas le bon ou il a expiré. Vérifiez le message reçu, ou demandez un nouveau code.",
+      "limiteJour": "Vous avez atteint le nombre maximal d'avis pour aujourd'hui. Réessayez demain. En cas d'urgence, appelez la police : {numero}.",
+      "compteBloque": "Ce compte ne peut plus publier d'avis : il a été bloqué par l'équipe de modération.",
       "fichierManquant": "La photo ou le message vocal n'est pas arrivé. Réessayez.",
       "dejaSignale": "Vous avez déjà signalé cet avis. L'équipe de modération va l'examiner.",
       "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez : votre déclaration est gardée sur ce téléphone.",
-      "inconnue": "Un problème est survenu. Réessayez dans un instant."
+      "inconnue": "Un problème est survenu. Réessayez dans un instant.",
+      "emailRefuse": "Cette adresse e-mail n'est pas acceptée. Vérifiez-la ou essayez une autre adresse."
+    },
+    "email": {
+      "question": "Quelle est votre adresse e-mail ?",
+      "aide": "Vous allez recevoir un code par e-mail pour confirmer que c'est bien vous. Votre adresse n'est jamais affichée.",
+      "exemple": "nom@exemple.com"
     }
   },
   "duree": {
@@ -424,22 +436,23 @@
     "envoi": "Envoi de l'information…",
     "pret": "Prêt à envoyer l'information",
     "reessayer": "Réessayer l'envoi",
-    "limiteJour": "Vous avez envoyé beaucoup d'informations aujourd'hui avec ce numéro. Réessayez demain. En cas d'urgence, appelez la police : {numero}.",
-    "compteBloque": "Ce numéro ne peut plus envoyer d'informations : il a été bloqué par l'équipe de modération.",
+    "limiteJour": "Vous avez envoyé beaucoup d'informations aujourd'hui. Réessayez demain. En cas d'urgence, appelez la police : {numero}.",
+    "compteBloque": "Ce compte ne peut plus envoyer d'informations : il a été bloqué par l'équipe de modération.",
     "finTitre": "Merci. Votre information a été transmise à la famille.",
     "finTexte": "Chaque information compte. Si vous revoyez la personne, vous pouvez envoyer une autre information.",
     "finRappel": "La famille pourra vous rappeler sur ce numéro.",
     "finAnonyme": "Vous restez anonyme : la famille ne voit pas votre numéro.",
     "retourAvis": "Retour à l'avis",
     "autre": "Envoyer une autre information",
-    "plusEnRecherche": "Cet avis n'est plus en recherche : la personne a été retrouvée. Merci de votre aide."
+    "plusEnRecherche": "Cet avis n'est plus en recherche : la personne a été retrouvée. Merci de votre aide.",
+    "contactAide": "La famille pourra vous appeler sur ce numéro. Il n'est jamais affiché sur l'avis."
   },
   "signalement": {
     "titrePage": "Signaler cet avis",
     "surtitre": "Avis {code}",
     "motif": {
       "question": "Quel est le problème avec cet avis ?",
-      "aide": "L'équipe de modération examine chaque signalement. Votre numéro n'est jamais montré à la famille.",
+      "aide": "L'équipe de modération examine chaque signalement. Votre identité n'est jamais montrée à la famille.",
       "faux_avis": "C'est un faux avis",
       "demande_argent": "On demande de l'argent",
       "harcelement": "Harcèlement ou insultes",
@@ -456,8 +469,8 @@
     "envoi": "Envoi du signalement…",
     "pret": "Prêt à envoyer le signalement",
     "reessayer": "Réessayer l'envoi",
-    "limiteJour": "Vous avez signalé beaucoup d'avis aujourd'hui avec ce numéro. Réessayez demain.",
-    "compteBloque": "Ce numéro ne peut plus signaler d'avis : il a été bloqué par l'équipe de modération.",
+    "limiteJour": "Vous avez signalé beaucoup d'avis aujourd'hui. Réessayez demain.",
+    "compteBloque": "Ce compte ne peut plus signaler d'avis : il a été bloqué par l'équipe de modération.",
     "finTitre": "Merci. L'équipe de modération va examiner cet avis.",
     "finTexte": "Si quelqu'un vous demande de l'argent pour avoir des nouvelles, ne payez pas et prévenez la police.",
     "retourAvis": "Retour à l'avis"
@@ -470,9 +483,9 @@
     "ouvrir": "Voir mes avis",
     "verification": "Vérification du code…",
     "chargement": "Chargement de vos avis…",
-    "connecteAvec": "Numéro confirmé : {telephone}",
+    "connecteAvec": "Connecté : {telephone}",
     "deconnecter": "Se déconnecter",
-    "aucun": "Vous n'avez publié aucun avis avec ce numéro.",
+    "aucun": "Vous n'avez publié aucun avis avec ce compte.",
     "signaler": "Signaler une disparition",
     "nonLues": {
       "une": "1 nouvelle information",
@@ -515,16 +528,18 @@
     "annuler": "Annuler",
     "retrouveOk": "Quelle bonne nouvelle. L'avis est marqué « Retrouvé ».",
     "erreur": "Un problème est survenu. Réessayez dans un instant.",
-    "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez."
+    "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez.",
+    "connexionTitreEmail": "Confirmez votre adresse e-mail pour voir vos avis",
+    "connexionAideEmail": "Utilisez l'adresse e-mail avec laquelle vous avez publié l'avis. Vous allez recevoir un code par e-mail."
   },
   "interne": {
     "connexionAide": "Espace réservé à l'équipe de modération et aux commissariats. Confirmez votre numéro : vous allez recevoir un code par SMS.",
     "ouvrir": "Ouvrir l'espace",
     "verification": "Vérification du code…",
     "chargement": "Chargement…",
-    "connecteAvec": "Connecté avec le {telephone}",
+    "connecteAvec": "Connecté : {telephone}",
     "deconnecter": "Se déconnecter",
-    "reserve": "Cet espace est réservé. Votre numéro n'a pas accès à cette page.",
+    "reserve": "Cet espace est réservé. Votre compte n'a pas accès à cette page.",
     "bloque": "Ce compte est bloqué. Contactez un administrateur.",
     "accueil": "Retour à l'accueil",
     "reseau": "Pas de connexion. Vérifiez votre réseau, puis réessayez.",
@@ -538,7 +553,8 @@
     "voirNumero": "Voir le numéro du déclarant",
     "appeler": "Appeler le déclarant : {telephone}",
     "consultationJournal": "Chaque consultation du numéro est enregistrée.",
-    "sansDescription": "Pas de description écrite."
+    "sansDescription": "Pas de description écrite.",
+    "connexionAideEmail": "Espace réservé à l'équipe de modération et aux commissariats. Confirmez votre adresse e-mail : vous allez recevoir un code."
   },
   "moderation": {
     "titrePage": "Modération",
@@ -572,7 +588,8 @@
     "remettre": "Remettre en ligne",
     "remettreFait": "Avis remis en ligne.",
     "aucunRetire": "Aucun avis retiré.",
-    "photoArchivee": "Photo aux archives (non publique)"
+    "photoArchivee": "Photo aux archives (non publique)",
+    "connexionTitreEmail": "Modération : confirmez votre adresse e-mail"
   },
   "commissariat": {
     "titrePage": "Commissariat",
@@ -600,6 +617,7 @@
     "motifManquant": "Indiquez le motif du refus.",
     "confirmerRefus": "Confirmer le refus",
     "annuler": "Annuler",
-    "refusFait": "Vérification refusée."
+    "refusFait": "Vérification refusée.",
+    "connexionTitreEmail": "Commissariat : confirmez votre adresse e-mail"
   }
 }

@@ -165,6 +165,7 @@ export type Database = {
           declarant_id: string
           lien_declarant: Database["public"]["Enums"]["lien_personne"]
           relance_photo_le: string | null
+          telephone_contact: string | null
         }
         ComputedFields: never
         Insert: {
@@ -173,6 +174,7 @@ export type Database = {
           declarant_id: string
           lien_declarant: Database["public"]["Enums"]["lien_personne"]
           relance_photo_le?: string | null
+          telephone_contact?: string | null
         }
         Update: {
           avis_id?: string
@@ -180,6 +182,7 @@ export type Database = {
           declarant_id?: string
           lien_declarant?: Database["public"]["Enums"]["lien_personne"]
           relance_photo_le?: string | null
+          telephone_contact?: string | null
         }
         Relationships: [
           {
@@ -292,6 +295,7 @@ export type Database = {
           lieu_texte: string | null
           lue_le: string | null
           rappel_accepte: boolean
+          telephone_rappel: string | null
           texte: string | null
         }
         ComputedFields: never
@@ -305,6 +309,7 @@ export type Database = {
           lieu_texte?: string | null
           lue_le?: string | null
           rappel_accepte?: boolean
+          telephone_rappel?: string | null
           texte?: string | null
         }
         Update: {
@@ -317,6 +322,7 @@ export type Database = {
           lieu_texte?: string | null
           lue_le?: string | null
           rappel_accepte?: boolean
+          telephone_rappel?: string | null
           texte?: string | null
         }
         Relationships: [
@@ -424,6 +430,7 @@ export type Database = {
           banni_le: string | null
           commissariat_id: string | null
           created_at: string
+          email: string | null
           id: string
           role: Database["public"]["Enums"]["role_utilisateur"]
           telephone: string | null
@@ -435,6 +442,7 @@ export type Database = {
           banni_le?: string | null
           commissariat_id?: string | null
           created_at?: string
+          email?: string | null
           id: string
           role?: Database["public"]["Enums"]["role_utilisateur"]
           telephone?: string | null
@@ -445,6 +453,7 @@ export type Database = {
           banni_le?: string | null
           commissariat_id?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           role?: Database["public"]["Enums"]["role_utilisateur"]
           telephone?: string | null
@@ -653,6 +662,7 @@ export type Database = {
           p_nom_affiche: string
           p_photo_path?: string
           p_sexe: Database["public"]["Enums"]["sexe"]
+          p_telephone_contact?: string
         }
         Returns: {
           age: number | null

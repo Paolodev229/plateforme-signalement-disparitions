@@ -28,7 +28,7 @@ import { ChampPhoto } from "./ChampPhoto";
 import { ChoixCommune } from "./ChoixCommune";
 import { EnregistreurVocal } from "./EnregistreurVocal";
 import { Bouton, Ecran, champTexte, remplir } from "./ui";
-import { EcranCode, EcranTelephone, type Commun } from "./Connexion";
+import { EcranCode, EcranEmail, EcranTelephone, PAR_EMAIL, type Commun } from "./Connexion";
 
 type T = Dictionary["declaration"];
 
@@ -46,12 +46,15 @@ const ORDRE = [
   "lien",
   "recap",
   "telephone",
+  "email",
   "code",
   "fin",
 ] as const;
 type Etape = (typeof ORDRE)[number];
+/** Écran « email » seulement si l'identité est un e-mail (le numéro devient alors un contact). */
+const ETAPES = ORDRE.filter((e) => PAR_EMAIL || e !== "email");
 /** Écrans numérotés « Question n sur N ». */
-const NUMEROTEES = ORDRE.filter((e) => !["debut", "recap", "fin"].includes(e));
+const NUMEROTEES = ETAPES.filter((e) => !["debut", "recap", "fin"].includes(e));
 
 const publication = () => import("@/lib/client/publication");
 const Recapitulatif = lazy(() => import("./Recapitulatif"));
@@ -153,7 +156,7 @@ export function Declaration({
       setDepuisRecap(false);
       return aller("recap");
     }
-    aller(ORDRE[ORDRE.indexOf(etape) + 1]);
+    aller(ETAPES[ETAPES.indexOf(etape) + 1]);
   };
   const precedent = () => history.back();
   const modifier = (cible: Etape) => {
@@ -192,7 +195,7 @@ export function Declaration({
     try {
       if (code !== null) {
         setStatut("verification");
-        const v = await p.verifierCode(brouillon.telephone, code);
+        const v = await p.verifierCode(identifiant, code);
         if (!v.ok) return v.erreur;
         setSansCode(true); // le code est utilisé : un nouvel essai se fait sans code
       }
@@ -226,6 +229,8 @@ export function Declaration({
     libelleSuivant: t.continuer,
   };
   const erreurTexte = (e: Erreur | null) => (e ? t.erreurs[e] : null);
+  /** Ce qui reçoit le code : l'adresse e-mail, ou le numéro. */
+  const identifiant = PAR_EMAIL ? (brouillon.email ?? "") : brouillon.telephone;
   const commune = communes.find((c) => c.id === brouillon.communeId);
 
   switch (etape) {
@@ -385,8 +390,9 @@ export function Declaration({
           t={t}
           commun={commun}
           valeur={brouillon.telephone}
+          contact={PAR_EMAIL}
           onValide={async (telephone) => {
-            const erreur = await demanderCode(telephone);
+            const erreur = PAR_EMAIL ? null : await demanderCode(telephone);
             if (erreur) return erreur;
             changer({ telephone });
             suivant();
@@ -396,19 +402,36 @@ export function Declaration({
         />
       );
 
+    case "email":
+      return (
+        <EcranEmail
+          key="email"
+          t={t}
+          commun={commun}
+          valeur={brouillon.email ?? ""}
+          onValide={async (email) => {
+            const erreur = await demanderCode(email);
+            if (erreur) return erreur;
+            changer({ email });
+            suivant();
+            return null;
+          }}
+        />
+      );
+
     case "code":
       return (
         <EcranCode
           key="code"
           t={t}
           commun={commun}
-          telephone={brouillon.telephone}
+          telephone={identifiant}
           sansCode={sansCode}
           dernierEnvoi={dernierEnvoi}
           statut={statut}
           numeroPolice={numeroPolice}
           onValide={verifierEtPublier}
-          onRenvoyer={() => demanderCode(brouillon.telephone)}
+          onRenvoyer={() => demanderCode(identifiant)}
           onAutreNumero={precedent}
         />
       );

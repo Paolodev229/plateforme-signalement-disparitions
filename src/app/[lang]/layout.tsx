@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { preconnect } from "react-dom";
 import { ACTIVE_LOCALES, HTML_LANG, OG_LOCALE, isActiveLocale } from "@/i18n/config";
 import { SITE_INDEXABLE, urlSite } from "@/lib/site";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -36,6 +37,9 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isActiveLocale(lang)) notFound();
+  // Photos servies par le stockage Supabase : ouvrir la connexion tôt fait gagner
+  // plusieurs allers-retours en 3G avant l'affichage de la première photo.
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL) preconnect(process.env.NEXT_PUBLIC_SUPABASE_URL);
 
   return (
     <html lang={HTML_LANG[lang]} className={classesPolices}>

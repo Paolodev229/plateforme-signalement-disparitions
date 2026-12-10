@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { lienWhatsapp } from "@/lib/partage";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -31,7 +32,7 @@ const sessionPresente = () => /(^|; )sb-[^=]+-auth-token/.test(document.cookie);
 import { telephoneLisible } from "@/lib/declaration";
 import { dateCourte, heure } from "@/lib/format";
 import { ChampPhoto } from "@/components/declaration/ChampPhoto";
-import { EcranCode, EcranTelephone, type Commun } from "@/components/declaration/Connexion";
+import { EcranCode, EcranIdentifiant, type Commun } from "@/components/declaration/Connexion";
 import { textesConnexion, useConnexion } from "@/components/declaration/connexion-etat";
 import { Bouton, MessageErreur, remplir } from "@/components/declaration/ui";
 
@@ -109,7 +110,9 @@ export function MesAvis({
 
   if (phase === "telephone")
     return (
-      <EcranTelephone
+      <EcranIdentifiant
+        question={t.connexionTitreEmail}
+        aideEmail={t.connexionAideEmail}
         key="telephone"
         t={{ ...tc, telephone: { ...tc.telephone, question: t.connexionTitre } }}
         commun={{ ...commun, onRetour: undefined }}
@@ -170,7 +173,15 @@ export function MesAvis({
     <div className="flex flex-col gap-5 pt-2">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl">{t.titre}</h1>
-        {numero && <p className="text-gris">{remplir(t.connecteAvec, { telephone: telephoneLisible(numero) })}</p>}
+        {numero && (
+          <p className="text-gris">
+            {remplir(t.connecteAvec, {
+              telephone: numero.includes("@")
+                ? numero
+                : telephoneLisible(numero),
+            })}
+          </p>
+        )}
       </div>
 
       {erreur && <MessageErreur id="erreur">{erreur === "reseau" ? t.reseau : t.erreur}</MessageErreur>}
@@ -340,7 +351,7 @@ function Detail({
           </Link>
           {enRecherche && (
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(partage)}`}
+              href={lienWhatsapp(partage, "mes-avis", avis.code)}
               className="flex min-h-tap flex-1 items-center justify-center gap-2 rounded-sm bg-vert-teinte px-2 font-bold text-vert-fonce no-underline"
             >
               <Share aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.4} />

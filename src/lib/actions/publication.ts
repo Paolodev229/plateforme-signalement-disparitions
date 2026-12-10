@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidateTag } from "next/cache";
+import { headers } from "next/headers";
+import { after } from "next/server";
+import { mesurer } from "@/lib/mesure";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { TAG_AVIS, normaliserCode } from "@/lib/avis";
@@ -21,6 +24,8 @@ export async function annoncerPublication(code: string) {
     .maybeSingle();
   if (!data || Date.now() - Date.parse(data.created_at) > 10 * 60_000) return;
   revalidateTag(TAG_AVIS, "max");
+  const entetes = await headers();
+  after(() => mesurer("avis_publie", entetes, { code: ref }));
 }
 
 /**

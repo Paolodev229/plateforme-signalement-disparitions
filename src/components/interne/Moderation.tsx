@@ -29,7 +29,13 @@ export function Moderation({
   numeroPolice: string;
 }) {
   return (
-    <Acces textes={textes} titreConnexion={t.connexionTitre} roles={["moderateur", "admin"]} numeroPolice={numeroPolice}>
+    <Acces
+      textes={textes}
+      titreConnexion={t.connexionTitre}
+      titreConnexionEmail={t.connexionTitreEmail}
+      roles={["moderateur", "admin"]}
+      numeroPolice={numeroPolice}
+    >
       {(profil) => (
         <Espace
           textes={textes}

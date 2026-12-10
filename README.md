@@ -137,6 +137,26 @@ La base met en file les déplacements de fichiers (`taches_fichiers`) : avis ret
   3. Le mettre aussi dans Vault avec l'adresse de la fonction (éditeur SQL) : `select vault.create_secret('<secret>', 'taches_fichiers_secret'); select vault.create_secret('https://<projet>.supabase.co/functions/v1/taches-fichiers', 'taches_fichiers_url');`
 - Sans ces deux secrets dans Vault, la tâche planifiée ne fait rien. Une tâche en échec est retentée (5 fois au plus) ; l'erreur est notée dans `taches_fichiers.erreur`.
 
+## Connexion par e-mail (en attendant WhatsApp)
+
+`NEXT_PUBLIC_CONNEXION=email` remplace le code SMS par un code reçu par e-mail ; le numéro de téléphone reste demandé comme contact (déclarant, témoin qui accepte d'être rappelé). Pour l'essayer en local : configuration « dev-email » de `.claude/launch.json` (port 3002).
+
+Pré-requis côté Supabase (projet « prod ») :
+
+1. Créer un compte SMTP gratuit (Brevo ou Resend), vérifier le domaine d'envoi (`noviaagency.net`).
+2. Authentication > SMTP : saisir les identifiants. Authentication > Email : longueur du code 6, durée 600 s.
+3. Modèles « Confirm signup » et « Magic link » : sujet `Votre code : {{ .Token }}`, contenu de `supabase/templates/code.html`.
+
+## Mesure d'audience (PostHog)
+
+Côté serveur uniquement (`src/lib/mesure.ts`) : aucun cookie, aucun script dans le navigateur, adresse IP jamais transmise. Événements : `$pageview`, `avis_publie`, `partage_whatsapp` (par source : accueil, fiche, confirmation, mes-avis). Activer en renseignant `NEXT_PUBLIC_POSTHOG_KEY` (projet PostHog hébergé en UE) ; `MESURE_SEL` (facultatif) rend l'empreinte du jour impossible à recalculer.
+
+## Mise en production
+
+- Variables Vercel (Production) : `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` du projet « prod », `NEXT_PUBLIC_SITE_URL=https://alertesbj.noviaagency.net`, `SITE_INDEXABLE=1`, `NEXT_PUBLIC_CONNEXION=email`, `NEXT_PUBLIC_POSTHOG_KEY`. Jamais `SUPABASE_SECRET_KEY`.
+- Domaine : ajouter `alertesbj.noviaagency.net` au projet Vercel, puis chez l'hébergeur DNS de `noviaagency.net` un enregistrement `CNAME alertesbj → cname.vercel-dns.com`.
+- Supabase « prod » : migrations avec `npx supabase db push --remote=knsztowskcavsuxobfhb` ; Authentication > URL Configuration : Site URL = l'adresse ci-dessus.
+
 ## Budget de poids (3G)
 
 L'accueil et les fiches doivent rester sous 200 Ko au premier chargement (hors photo). Le JavaScript du formulaire, de l'enregistrement audio et de la compression photo (étapes 5 à 7) ne doit être importé que par les pages qui s'en servent (`/signaler`, `/a/[code]/information`, « Mes avis »), jamais par la mise en page commune ni par un composant des pages publiques. `npm run budget` le vérifie.

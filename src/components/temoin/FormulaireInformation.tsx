@@ -5,14 +5,24 @@ import Link from "next/link";
 import { ArrowLeft, Check, MessageCircle, Phone, Plus, UserRound, EyeOff } from "lucide-react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { ErreurEnvoi } from "@/lib/client/publication";
-import { EcranCode, EcranTelephone, type Commun } from "@/components/declaration/Connexion";
+import { EcranCode, EcranIdentifiant, EcranTelephone, PAR_EMAIL, type Commun } from "@/components/declaration/Connexion";
 import { textesConnexion, useConnexion } from "@/components/declaration/connexion-etat";
 import { EnregistreurVocal } from "@/components/declaration/EnregistreurVocal";
 import { Bouton, Ecran, champTexte, remplir } from "@/components/declaration/ui";
 import { Avertissement } from "@/components/Avertissement";
 import { SignatureDrapeau } from "@/components/SignatureDrapeau";
 
-const ORDRE = ["intro", "description", "lieu", "rappel", "telephone", "code", "fin"] as const;
+// « contact » : numéro de rappel, demandé seulement si l'identité est un e-mail et que le témoin accepte d'être rappelé.
+const ORDRE = [
+  "intro",
+  "description",
+  "lieu",
+  "rappel",
+  "contact",
+  "telephone",
+  "code",
+  "fin",
+] as const;
 type Etape = (typeof ORDRE)[number];
 const NUMEROTEES = ["description", "lieu", "rappel", "telephone", "code"] as const;
 
@@ -39,13 +49,16 @@ export function FormulaireInformation({
   const [audio, setAudio] = useState<Blob | null>(null);
   const [lieu, setLieu] = useState("");
   const [rappel, setRappel] = useState<boolean | null>(null);
+  const [telephoneRappel, setTelephoneRappel] = useState("");
   const [erreurTexte, setErreurTexte] = useState(false);
   const [enregistre, setEnregistre] = useState(false);
   const [statut, setStatut] = useState<"verification" | "envoiFichiers" | "publication" | null>(null);
   const connexion = useConnexion();
 
   const aller = (e: Etape) => setEtape(e);
-  const precedent = () => aller(ORDRE[Math.max(0, ORDRE.indexOf(etape) - 1)]);
+  const avecContact = PAR_EMAIL && rappel === true;
+  const etapes = ORDRE.filter((e) => e !== "contact" || avecContact);
+  const precedent = () => aller(etapes[Math.max(0, etapes.indexOf(etape) - 1)]);
   const numero = NUMEROTEES.indexOf(etape as (typeof NUMEROTEES)[number]);
   const commun: Commun = {
     progression:
@@ -75,7 +88,14 @@ export function FormulaireInformation({
       if (e) return e;
       setStatut(audio ? "envoiFichiers" : "publication");
       const { envoyerInformation } = await import("@/lib/client/compte");
-      const r = await envoyerInformation({ avisId: avis.id, texte, lieu, rappel: !!rappel, audio });
+      const r = await envoyerInformation({
+        avisId: avis.id,
+        texte,
+        lieu,
+        rappel: !!rappel,
+        telephoneRappel: avecContact ? telephoneRappel : null,
+        audio,
+      });
       if (!r.ok) return r.erreur;
       aller("fin");
       return null;
@@ -185,7 +205,15 @@ export function FormulaireInformation({
       return (
         <Ecran question={t.rappel.question} aide={t.rappel.aide} {...commun}>
           <div className="flex flex-col gap-3">
-            <Bouton variante="choix" icone={UserRound} aria-pressed={rappel === true} onClick={() => (setRappel(true), aller("telephone"))}>
+            <Bouton
+              variante="choix"
+              icone={UserRound}
+              aria-pressed={rappel === true}
+              onClick={() => (
+                setRappel(true),
+                aller(PAR_EMAIL ? "contact" : "telephone")
+              )}
+            >
               {t.rappel.oui}
             </Bouton>
             <Bouton variante="choix" icone={EyeOff} aria-pressed={rappel === false} onClick={() => (setRappel(false), aller("telephone"))}>
@@ -195,9 +223,29 @@ export function FormulaireInformation({
         </Ecran>
       );
 
-    case "telephone":
+    case "contact":
       return (
         <EcranTelephone
+          key="contact"
+          t={{
+            ...tc,
+            telephone: { ...tc.telephone, aideContact: t.contactAide },
+          }}
+          commun={commun}
+          valeur={telephoneRappel}
+          contact
+          onValide={async (tel) => {
+            setTelephoneRappel(tel);
+            aller("telephone");
+            return null;
+          }}
+          erreurTexte={(e) => (e ? td.erreurs[e] : null)}
+        />
+      );
+
+    case "telephone":
+      return (
+        <EcranIdentifiant
           key="telephone"
           t={tc}
           commun={commun}

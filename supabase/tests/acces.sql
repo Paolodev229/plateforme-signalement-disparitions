@@ -398,6 +398,41 @@ begin
 end;
 $$;
 
+-- Étape 9 : connexion par e-mail. Le numéro de contact est obligatoire pour publier
+-- sans numéro confirmé, et les numéros ne se lisent que par les fonctions journalisées.
+insert into auth.users (id, email, aud, role)
+values ('de000000-0000-4000-8000-0000000000e1', 'Famille.Test@Exemple.bj', 'authenticated', 'authenticated');
+insert into acteurs values ('par_email', 'de000000-0000-4000-8000-0000000000e1');
+
+do $$
+declare
+  publier constant text := $q$ select public.publier_avis('Test Personne', 20::smallint, 'feminin', 'Devant l''église',
+    'littoral', (select id from public.communes where nom = 'Cotonou'), now() - interval '2 hours', 'parent',
+    'Robe verte', null, null $q$;
+begin
+  perform pg_temp.verifier('par_email', 'profil créé avec l''e-mail en minuscules',
+    'select email from public.profiles where id = ''de000000-0000-4000-8000-0000000000e1''', 'famille.test@exemple.bj');
+  perform pg_temp.verifier('par_email', 'connexion par e-mail : publier sans numéro de contact est refusé',
+    publier || ')', 'erreur:23514');
+  perform pg_temp.verifier('par_email', 'connexion par e-mail : numéro de contact mal écrit refusé',
+    publier || ', ''97123456'')', 'erreur:23514');
+  perform pg_temp.verifier('par_email', 'connexion par e-mail : publier avec un numéro de contact',
+    publier || ', ''+2290197123456'')', 'lignes:1');
+  perform pg_temp.verifier('declarante', 'le numéro de contact ne se lit pas directement',
+    'select telephone_contact from public.avis_prive limit 1', 'erreur:42501');
+  perform pg_temp.verifier('moderatrice', 'même la modération ne lit pas le numéro de contact directement',
+    'select telephone_contact from public.avis_prive limit 1', 'erreur:42501');
+  perform pg_temp.verifier('declarante', 'le numéro de rappel du témoin ne se lit pas directement',
+    'select telephone_rappel from public.informations limit 1', 'erreur:42501');
+  perform pg_temp.verifier('temoin', 'numéro de rappel sans accord de rappel refusé',
+    'insert into public.informations (avis_id, texte, telephone_rappel) values (' || pg_temp.a(4) || ', ''Vu'', ''+2290197123456'')',
+    'erreur:23514');
+  perform pg_temp.verifier('temoin', 'numéro de rappel avec accord accepté',
+    'insert into public.informations (avis_id, texte, rappel_accepte, telephone_rappel) values (' || pg_temp.a(4) || ', ''Vu'', true, ''+2290197123456'')',
+    'lignes:1');
+end;
+$$;
+
 -- Un numéro d'urgence invalide est refusé par la base.
 do $$
 declare v text;

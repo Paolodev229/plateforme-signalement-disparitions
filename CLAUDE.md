@@ -141,3 +141,19 @@ Alertes SMS de masse par zone, flux pour les télévisions et radios, appli sur 
 9. Finitions, PostHog, projet Supabase « prod », déploiement.
 
 Chaque étape se termine par une démo et attend la validation avant la suivante.
+
+## Décisions validées (10 décembre 2026, début d'étape 9)
+
+- **Projet Supabase « prod »** : `disparitions-prod` (knsztowskcavsuxobfhb), Paris, plan gratuit. Schéma seul, sans données de démo ni numéros de test. La CLI reste liée à « dev » ; « prod » se vise explicitement avec `--remote=knsztowskcavsuxobfhb` / `--project-ref`.
+- **Codes de connexion** : faute de budget SMS, on démarre avec un **code par e-mail**, puis on passera à **WhatsApp « inversé »** (la personne écrit à la plateforme, qui répond avec le code ; API WhatsApp de Meta) dès que le compte Meta Business et une puce dédiée sont prêts. Le numéro de téléphone reste demandé (contact pour la police et la famille), mais il n'est pas confirmé tant que l'e-mail sert d'identité.
+- **Adresse** : `alertesbj.noviaagency.net` pour le pilote (à revoir ; garder une redirection si on change).
+- **PostHog** : version légère écrite à la main (sans la bibliothèque), sans cookies.
+- **E-mails des codes (10 décembre 2026)** : Brevo, domaine `noviaagency.net` authentifié (DKIM `brevo1`/`brevo2`, DMARC `p=none` avec rapports Brevo, DNS chez l'hébergeur cPanel). Expéditeur « Alertes disparitions BJ » `codes@noviaagency.net`. Supabase prod : SMTP Brevo, modèles en français, code à 6 chiffres valable 10 minutes, 30 e-mails par heure. Envoi réel vérifié.
+
+## Choix techniques (étape 9)
+
+- **Mode de connexion** : `NEXT_PUBLIC_CONNEXION=email` (prod) ou `sms` (défaut, « dev » et ses numéros de test). `PAR_EMAIL` et `EcranIdentifiant` (`Connexion.tsx`) basculent tous les parcours. En mode e-mail, le numéro est un simple contact : `avis_prive.telephone_contact` (passé à `publier_avis`, obligatoire si le profil n'a pas de numéro) et `informations.telephone_rappel` (seulement si le témoin accepte d'être rappelé). Ces colonnes ne sont jamais lisibles directement : seulement via `telephone_declarant` / `telephone_temoin` (journalisés).
+- **E-mail des codes** : il faut un SMTP à soi dans Supabase (Brevo ou Resend) : sans lui, le plan gratuit refuse le modèle d'e-mail en français (`supabase/templates/code.html`, code à 6 chiffres valable 10 minutes) et limite fortement les envois.
+- **Mesure d'audience** : entièrement côté serveur (`src/lib/mesure.ts`), 0 Ko de JavaScript. Pages vues comptées dans le proxy (chargements complets de page seulement), `avis_publie` dans `annoncerPublication`, `partage_whatsapp` via la redirection `/partage` (destination toujours `wa.me`). Visiteur = empreinte du jour (sel + jour + IP + navigateur), IP jamais transmise, pas de profil PostHog. Rien n'est envoyé sans `NEXT_PUBLIC_POSTHOG_KEY`.
+- **Polices** : fichiers allégés (sans « hinting ») avec fontTools, ~39 Ko préchargés par page au lieu de ~55. Préconnexion au stockage Supabase dans l'en-tête HTTP.
+- **Mise en forme** : pas de Prettier dans le projet (lignes longues écrites à la main) : ne pas lancer `prettier --write`.

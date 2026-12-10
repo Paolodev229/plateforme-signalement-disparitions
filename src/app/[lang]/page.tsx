@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lienWhatsapp } from "@/lib/partage";
 import { Suspense } from "react";
 import { Check, Megaphone, MessageCircle, Search, Share } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -202,7 +203,7 @@ function CarteAlerte({ avis, t, lang }: { avis: Carte; t: Dictionary; lang: Loca
           {t.accueil.jaiUneInfo}
         </Link>
         <a
-          href={`https://wa.me/?text=${encodeURIComponent(partage)}`}
+          href={lienWhatsapp(partage, "accueil", avis.code!)}
           className="flex min-h-tap flex-1 items-center justify-center gap-2 rounded-sm bg-surface/12 px-2 font-bold text-surface no-underline"
         >
           <Share aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.4} />

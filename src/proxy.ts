@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { estVisitePage, mesureActive, mesurer } from "@/lib/mesure";
 import { normaliserCode } from "@/lib/code-avis";
 import { avisEnLigne } from "@/lib/existence-avis";
 import { ACTIVE_LOCALES, DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, isActiveLocale } from "@/i18n/config";
@@ -8,7 +9,34 @@ import { ACTIVE_LOCALES, DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, isActiveLocale 
  * On réécrit en interne /a/BJ-0418 → /fr/a/BJ-0418 selon le cookie « langue »,
  * puis selon la langue du navigateur, sinon le français.
  */
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
+  const reponse = await router(request);
+  // Mesure d'audience côté serveur, après la réponse (voir src/lib/mesure.ts).
+  const introuvable = reponse.headers
+    .get("x-middleware-rewrite")
+    ?.includes("_avis-introuvable");
+  if (
+    mesureActive() &&
+    request.nextUrl.pathname !== "/partage" &&
+    reponse.status < 300 &&
+    !introuvable &&
+    !reponse.headers.get("location") &&
+    estVisitePage(request.headers, request.method)
+  ) {
+    const { pathname, searchParams } = request.nextUrl;
+    const statut = searchParams.get("statut");
+    event.waitUntil(
+      mesurer("$pageview", request.headers, {
+        $pathname: pathname,
+        $current_url: `${request.nextUrl.origin}${pathname}${statut ? `?statut=${statut}` : ""}`,
+        langue: pickLocale(request),
+      }),
+    );
+  }
+  return reponse;
+}
+
+async function router(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Une adresse qui porte déjà un préfixe est ramenée à l'adresse courte.
