@@ -64,11 +64,13 @@ export type Database = {
           description_audio_path: string | null
           diffusable_medias: boolean
           disparu_le: string
+          fictif: boolean
           id: string
           lieu_texte: string
           nom_affiche: string
           photo_archivee: boolean
           photo_path: string | null
+          photo_reduites: boolean
           retrouve_le: string | null
           sexe: Database["public"]["Enums"]["sexe"] | null
           statut: Database["public"]["Enums"]["statut_avis"]
@@ -91,11 +93,13 @@ export type Database = {
           description_audio_path?: string | null
           diffusable_medias?: boolean
           disparu_le: string
+          fictif?: boolean
           id?: string
           lieu_texte: string
           nom_affiche: string
           photo_archivee?: boolean
           photo_path?: string | null
+          photo_reduites?: boolean
           retrouve_le?: string | null
           sexe?: Database["public"]["Enums"]["sexe"] | null
           statut?: Database["public"]["Enums"]["statut_avis"]
@@ -117,11 +121,13 @@ export type Database = {
           description_audio_path?: string | null
           diffusable_medias?: boolean
           disparu_le?: string
+          fictif?: boolean
           id?: string
           lieu_texte?: string
           nom_affiche?: string
           photo_archivee?: boolean
           photo_path?: string | null
+          photo_reduites?: boolean
           retrouve_le?: string | null
           sexe?: Database["public"]["Enums"]["sexe"] | null
           statut?: Database["public"]["Enums"]["statut_avis"]
@@ -158,6 +164,7 @@ export type Database = {
           created_at: string
           declarant_id: string
           lien_declarant: Database["public"]["Enums"]["lien_personne"]
+          relance_photo_le: string | null
         }
         ComputedFields: never
         Insert: {
@@ -165,12 +172,14 @@ export type Database = {
           created_at?: string
           declarant_id: string
           lien_declarant: Database["public"]["Enums"]["lien_personne"]
+          relance_photo_le?: string | null
         }
         Update: {
           avis_id?: string
           created_at?: string
           declarant_id?: string
           lien_declarant?: Database["public"]["Enums"]["lien_personne"]
+          relance_photo_le?: string | null
         }
         Relationships: [
           {
@@ -585,10 +594,12 @@ export type Database = {
           description: string | null
           description_audio_path: string | null
           disparu_le: string | null
+          fictif: boolean | null
           id: string | null
           lieu_texte: string | null
           nom_affiche: string | null
           photo_path: string | null
+          photo_reduites: boolean | null
           recherche: string | null
           retrouve_le: string | null
           sexe: Database["public"]["Enums"]["sexe"] | null
@@ -623,6 +634,7 @@ export type Database = {
         Args: { p_avis: string; p_commissariat: string }
         Returns: undefined
       }
+      envoyer_sms: { Args: { evenement: Json }; Returns: Json }
       marquer_retrouve: { Args: { p_avis: string }; Returns: undefined }
       publier_avis: {
         Args: {
@@ -653,11 +665,13 @@ export type Database = {
           description_audio_path: string | null
           diffusable_medias: boolean
           disparu_le: string
+          fictif: boolean
           id: string
           lieu_texte: string
           nom_affiche: string
           photo_archivee: boolean
           photo_path: string | null
+          photo_reduites: boolean
           retrouve_le: string | null
           sexe: Database["public"]["Enums"]["sexe"] | null
           statut: Database["public"]["Enums"]["statut_avis"]

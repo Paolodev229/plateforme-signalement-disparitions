@@ -9,11 +9,22 @@ import { TempsRelatif } from "./TempsRelatif";
 
 export type Carte = Pick<
   AvisAffiche,
-  "code" | "nom_affiche" | "age" | "sexe" | "photo_path" | "commune_nom" | "disparu_le" | "statut" | "confiance" | "retrouve_le"
+  "code" | "nom_affiche" | "age" | "sexe" | "photo_path" | "photo_reduites" | "commune_nom" | "disparu_le" | "statut" | "confiance" | "retrouve_le"
 >;
 
 /** Un avis dans la liste de l'accueil : photo d'abord, toute la carte est cliquable. */
-export function CarteAvis({ avis, t, lang }: { avis: Carte; t: Dictionary; lang: Locale }) {
+export function CarteAvis({
+  avis,
+  t,
+  lang,
+  prioritaire = false,
+}: {
+  avis: Carte;
+  t: Dictionary;
+  lang: Locale;
+  /** Première photo visible de la page : chargée tout de suite. */
+  prioritaire?: boolean;
+}) {
   const g = genre(avis.sexe);
   const retrouve = avis.statut === "retrouve";
   const nom = avis.nom_affiche!;
@@ -27,7 +38,15 @@ export function CarteAvis({ avis, t, lang }: { avis: Carte; t: Dictionary; lang:
         className="flex h-full flex-col gap-2 rounded-lg bg-surface p-2 text-encre no-underline outline-offset-2 hover:outline-2 hover:outline-trait"
       >
         <div className="relative">
-          <PhotoAvis chemin={avis.photo_path} nom={nom} libelleSansPhoto={t.fiche.pasDePhoto} taille="carte" />
+          <PhotoAvis
+            chemin={avis.photo_path}
+            reduites={avis.photo_reduites}
+            nom={nom}
+            libelleSansPhoto={t.fiche.pasDePhoto}
+            mention={retrouve ? undefined : t.fiche.photoAAjouter}
+            taille="carte"
+            prioritaire={prioritaire}
+          />
           <span
             className={`absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-bold ${
               retrouve ? "bg-vert text-surface" : "bg-jaune text-encre"

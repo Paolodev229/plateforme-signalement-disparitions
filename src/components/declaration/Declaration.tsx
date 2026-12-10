@@ -33,10 +33,10 @@ type T = Dictionary["declaration"];
 
 const ORDRE = [
   "debut",
+  "photo",
   "nom",
   "age",
   "sexe",
-  "photo",
   "commune",
   "lieu",
   "date",
@@ -100,7 +100,7 @@ export function Declaration({
       if (!actif) return;
       if (sauvegarde && sauvegarde.etape !== "debut" && sauvegarde.etape !== "fin") {
         setBrouillon(sauvegarde.brouillon);
-        setReprise(ORDRE.includes(sauvegarde.etape as Etape) ? (sauvegarde.etape as Etape) : "nom");
+        setReprise(ORDRE.includes(sauvegarde.etape as Etape) ? (sauvegarde.etape as Etape) : "photo");
         setPhoto(p);
         setAudio(a);
       }
@@ -220,7 +220,8 @@ export function Declaration({
       numero >= 0
         ? { n: numero + 1, total: NUMEROTEES.length, libelle: remplir(t.progression, { n: numero + 1, total: NUMEROTEES.length }) }
         : undefined,
-    surtitre: etape !== "nom" && numero >= 0 && numero < NUMEROTEES.indexOf("telephone") ? prenom : undefined,
+    // Le prénom n'est connu qu'après l'écran « nom » (la photo vient avant).
+    surtitre: numero > NUMEROTEES.indexOf("nom") && numero < NUMEROTEES.indexOf("telephone") ? prenom : undefined,
     libelleRetour: t.retour,
     onRetour: precedent,
     libelleSuivant: t.continuer,
@@ -255,7 +256,7 @@ export function Declaration({
               </Bouton>
             </>
           ) : (
-            <Bouton icone={Play} onClick={() => aller("nom")}>
+            <Bouton icone={Play} onClick={() => aller("photo")}>
               {t.debut.commencer}
             </Bouton>
           )}
@@ -425,7 +426,7 @@ export function Declaration({
           partage={partage}
           commune={commune}
           photo={photo}
-          onNouvelle={() => void recommencer().then(() => aller("nom"))}
+          onNouvelle={() => void recommencer().then(() => aller("photo"))}
         />
         </Suspense>
       ) : null;

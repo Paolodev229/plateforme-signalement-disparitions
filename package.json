@@ -12,10 +12,11 @@
     "db:test": "sh scripts/db-test.sh",
     "db:types": "supabase gen types --remote --lang typescript --schema public > src/lib/supabase/types.ts",
     "db:verifier-api": "node --env-file=.env.local scripts/verifier-api.mjs",
-    "db:seed-photo": "supabase storage cp supabase/demo/photo-test.jpg ss:///avis/de000000-0000-4000-8000-000000000001/demo/photo-test.jpg --content-type image/jpeg --remote --experimental",
+    "db:seed-photo": "sh scripts/envoyer-photos-demo.sh",
     "budget": "node scripts/budget.mjs",
     "hooks": "git config core.hooksPath .githooks",
-    "test:regles": "node --disable-warning=ExperimentalWarning scripts/test-regles.ts"
+    "test:regles": "node --disable-warning=ExperimentalWarning scripts/test-regles.ts",
+    "photos:demo": "node scripts/photos-demo.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

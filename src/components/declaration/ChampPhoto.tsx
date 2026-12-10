@@ -1,20 +1,22 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { Camera, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { Camera, Check, LoaderCircle, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { Bouton, MessageErreur, poidsLisible, remplir, useAdresseFichier } from "./ui";
 
 type Textes = Dictionary["declaration"]["photo"];
 
 /**
- * Prendre ou choisir une photo. Elle est réduite et compressée dans le téléphone
- * (module chargé seulement à ce moment-là), puis gardée jusqu'à la publication.
+ * Prendre ou choisir une photo : un seul bouton, le téléphone propose l'appareil photo
+ * ou la galerie. Elle est réduite et compressée dans le téléphone (module chargé
+ * seulement à ce moment-là), puis gardée jusqu'à la publication.
+ * Si elle semble floue ou trop sombre, on propose d'en reprendre une, sans bloquer.
  */
 export function ChampPhoto({ t, photo, onPhoto }: { t: Textes; photo: Blob | null; onPhoto: (photo: Blob | null) => void }) {
-  const camera = useRef<HTMLInputElement>(null);
-  const galerie = useRef<HTMLInputElement>(null);
+  const champ = useRef<HTMLInputElement>(null);
   const [etat, setEtat] = useState<"repos" | "preparation" | "illisible">("repos");
+  const [defaut, setDefaut] = useState<"sombre" | "floue" | null>(null);
   const apercu = useAdresseFichier(photo);
 
   async function choisir(e: ChangeEvent<HTMLInputElement>) {
@@ -22,20 +24,24 @@ export function ChampPhoto({ t, photo, onPhoto }: { t: Textes; photo: Blob | nul
     e.target.value = ""; // pouvoir rechoisir la même photo
     if (!fichier) return;
     setEtat("preparation");
+    setDefaut(null);
     try {
-      const { compresserPhoto } = await import("@/lib/client/photo");
-      onPhoto(await compresserPhoto(fichier));
+      const { compresserPhoto, analyserPhoto } = await import("@/lib/client/photo");
+      const compressee = await compresserPhoto(fichier);
+      onPhoto(compressee);
       setEtat("repos");
+      setDefaut(await analyserPhoto(compressee));
     } catch {
       setEtat("illisible");
     }
   }
 
+  const ouvrir = () => champ.current?.click();
+
   return (
     <div className="flex flex-col gap-3">
-      {/* capture : ouvre directement l'appareil photo sur Android et iPhone */}
-      <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={choisir} />
-      <input ref={galerie} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={choisir} />
+      {/* Sans « capture » : Android et iPhone proposent l'appareil photo ou la galerie. */}
+      <input ref={champ} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={choisir} />
 
       {etat === "preparation" && (
         <p role="status" className="flex items-center gap-3 text-lg font-bold">
@@ -53,16 +59,26 @@ export function ChampPhoto({ t, photo, onPhoto }: { t: Textes; photo: Blob | nul
         </figure>
       )}
 
-      <Bouton icone={Camera} variante={photo ? "secondaire" : "principal"} onClick={() => camera.current?.click()} disabled={etat === "preparation"}>
-        {photo ? t.changer : t.prendre}
-      </Bouton>
-      {!photo && (
-        <Bouton icone={ImagePlus} variante="secondaire" onClick={() => galerie.current?.click()} disabled={etat === "preparation"}>
-          {t.choisir}
+      {photo && defaut && etat === "repos" ? (
+        <div role="status" className="flex flex-col gap-3 rounded-md border-2 border-jaune bg-surface p-4">
+          <p className="flex gap-2 font-bold">
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={2.4} />
+            {t.defaut[defaut]}
+          </p>
+          <Bouton icone={RotateCcw} onClick={ouvrir}>
+            {t.reprendre}
+          </Bouton>
+          <Bouton icone={Check} variante="secondaire" onClick={() => setDefaut(null)}>
+            {t.garder}
+          </Bouton>
+        </div>
+      ) : (
+        <Bouton icone={Camera} variante={photo ? "secondaire" : "principal"} onClick={ouvrir} disabled={etat === "preparation"}>
+          {photo ? t.changer : t.prendre}
         </Bouton>
       )}
       {photo && (
-        <Bouton icone={Trash2} variante="discret" onClick={() => onPhoto(null)}>
+        <Bouton icone={Trash2} variante="discret" onClick={() => (setDefaut(null), onPhoto(null))}>
           {t.retirer}
         </Bouton>
       )}

@@ -78,7 +78,8 @@ export async function afficheAvis(code: string, locale: Locale = DEFAULT_LOCALE)
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", padding: 40, gap: 48, background: C.fond, color: C.encre, fontFamily: "Texte" }}>
-        {/* Photo d'abord, en grand, coins arrondis */}
+        {/* Photo d'abord, en grand, coins arrondis ; « Exemple fictif » par-dessus pour la démonstration */}
+        <div style={{ display: "flex", position: "relative", flexShrink: 0 }}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- image générée, pas une page web
           <img src={image} width={440} height={550} alt="" style={{ width: 440, height: 550, objectFit: "cover", borderRadius: 40 }} />
@@ -90,6 +91,12 @@ export async function afficheAvis(code: string, locale: Locale = DEFAULT_LOCALE)
             </svg>
           </div>
         )}
+        {avis.fictif && (
+          <div style={{ display: "flex", position: "absolute", top: 24, left: 24, padding: "8px 22px", borderRadius: 999, background: C.jaune, color: C.encre, fontSize: 28, fontWeight: 700, letterSpacing: 1 }}>
+            {t.apercu.fictif}
+          </div>
+        )}
+        </div>
 
         <div style={{ display: "flex", flexDirection: "column", flex: 1, paddingTop: 8 }}>
           {/* Signature drapeau : vert, jaune, rouge */}

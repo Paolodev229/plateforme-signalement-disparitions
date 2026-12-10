@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Check, MessageCircle, Search, Share } from "lucide-react";
+import { Check, Megaphone, MessageCircle, Search, Share } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActionLink } from "@/components/ActionLink";
 import { BadgeVerifie } from "@/components/BadgeVerifie";
@@ -11,11 +11,13 @@ import { SignatureDrapeau } from "@/components/SignatureDrapeau";
 import { TempsRelatif } from "@/components/TempsRelatif";
 import { isActiveLocale, type Locale } from "@/i18n/config";
 import { format, getDictionary, type Dictionary } from "@/i18n/get-dictionary";
-import { listerAvis, urlAvis, type StatutPublic } from "@/lib/avis";
+import { dernierRetrouve, listerAvis, urlAvis, type StatutPublic } from "@/lib/avis";
 import { dateCourte, genre, heure } from "@/lib/format";
 
 const PAR_PAGE = 20;
 const MAX = 200;
+/** L'encart « dernier retrouvé » disparaît après ce délai. */
+const JOURS_ENCART_RETROUVE = 7;
 
 export default async function Accueil({ params, searchParams }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -58,9 +60,9 @@ async function Resultats({
   // Vue par défaut : l'avis le plus récent en carte d'alerte, le dernier retrouvé en bonne nouvelle.
   const vueParDefaut = statut === "recherche" && !recherche;
 
-  const [{ avis, encore }, dernierRetrouve] = await Promise.all([
+  const [{ avis, encore }, encartRetrouve] = await Promise.all([
     listerAvis({ statut, recherche, limite }),
-    vueParDefaut ? listerAvis({ statut: "retrouve", recherche: "", limite: 1 }).then((r) => r.avis[0]) : undefined,
+    vueParDefaut ? dernierRetrouve(JOURS_ENCART_RETROUVE) : undefined,
   ]);
   const alerte = vueParDefaut ? avis[0] : undefined;
   const suite = alerte ? avis.slice(1) : avis;
@@ -75,7 +77,14 @@ async function Resultats({
 
   return (
     <>
-      {alerte && <CarteAlerte avis={alerte} t={t} lang={lang} />}
+      {alerte && (
+        <>
+          <CarteAlerte avis={alerte} t={t} lang={lang} />
+          <ActionLink href="/signaler" icon={Megaphone} prefetch={false}>
+            {t.actions.signalerDisparition}
+          </ActionLink>
+        </>
+      )}
 
       <FormulaireRecherche t={t} valeur={recherche} statut={statut} />
 
@@ -115,8 +124,8 @@ async function Resultats({
         ) : (
           suite.length > 0 && (
             <ul className="grid grid-cols-2 gap-3">
-              {suite.map((a) => (
-                <CarteAvis key={a.code} avis={a} t={t} lang={lang} />
+              {suite.map((a, i) => (
+                <CarteAvis key={a.code} avis={a} t={t} lang={lang} prioritaire={!alerte && i === 0} />
               ))}
             </ul>
           )
@@ -129,7 +138,7 @@ async function Resultats({
         )}
       </section>
 
-      {dernierRetrouve && <BonneNouvelle avis={dernierRetrouve} t={t} />}
+      {encartRetrouve && <BonneNouvelle avis={encartRetrouve} t={t} />}
     </>
   );
 }
@@ -161,7 +170,14 @@ function CarteAlerte({ avis, t, lang }: { avis: Carte; t: Dictionary; lang: Loca
       </div>
 
       <Link href={`/a/${avis.code}`} prefetch={false} className="flex items-center gap-3.5 text-surface no-underline">
-        <PhotoAvis chemin={avis.photo_path} nom={nom} libelleSansPhoto={t.fiche.pasDePhoto} taille="alerte" />
+        <PhotoAvis
+          chemin={avis.photo_path}
+          reduites={avis.photo_reduites}
+          nom={nom}
+          libelleSansPhoto={t.fiche.pasDePhoto}
+          mention={t.fiche.photoAAjouter}
+          taille="alerte"
+        />
         <div className="flex min-w-0 flex-col gap-1.5">
           <p id="alerte-nom" className="font-titre text-2xl">
             {nomAge}
@@ -197,21 +213,37 @@ function CarteAlerte({ avis, t, lang }: { avis: Carte; t: Dictionary; lang: Loca
   );
 }
 
-/** Encart de bonne nouvelle : la dernière personne retrouvée. */
+/**
+ * Encart de bonne nouvelle : la dernière personne retrouvée (7 jours au plus).
+ * Pour un mineur : prénom et âge seulement, et jamais de photo.
+ */
 function BonneNouvelle({ avis, t }: { avis: Carte; t: Dictionary }) {
   const g = genre(avis.sexe);
   const age = avis.age == null ? t.personne.ageInconnu.toLowerCase() : format(t.personne.age, { age: avis.age });
+  const mineur = avis.age == null || avis.age < 18;
+  const nom = mineur ? avis.nom_affiche!.trim().split(/\s+/)[0] : avis.nom_affiche!;
   return (
     <Link
       href={`/a/${avis.code}`}
       prefetch={false}
       className="flex items-center gap-3 rounded-lg bg-vert-teinte px-4 py-3.5 text-vert-fonce no-underline"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-vert">
-        <Check aria-hidden="true" className="size-[22px] text-surface" strokeWidth={2.6} />
-      </span>
+      {!mineur && avis.photo_path ? (
+        <PhotoAvis
+          chemin={avis.photo_path}
+          reduites={avis.photo_reduites}
+          nom={nom}
+          libelleSansPhoto={t.fiche.pasDePhoto}
+          taille="vignette"
+          prioritaire={false}
+        />
+      ) : (
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-vert">
+          <Check aria-hidden="true" className="size-[22px] text-surface" strokeWidth={2.6} />
+        </span>
+      )}
       <span className="text-sm leading-snug">
-        <strong>{format(t.accueil.bonneNouvelle[g], { nom: avis.nom_affiche!, age })}</strong> {t.accueil.bonneNouvelleDetail}
+        <strong>{format(t.accueil.bonneNouvelle[g], { nom, age })}</strong> {t.accueil.bonneNouvelleDetail}
       </span>
     </Link>
   );

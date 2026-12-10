@@ -65,6 +65,8 @@ de développement du navigateur : largeur **360 px** et réseau **3G lente**.
 | `npm run lint` | Vérification du code |
 | `npm run db:push` | Applique les nouvelles migrations au projet Supabase lié |
 | `npm run db:seed` | Recharge les données de démonstration (dev uniquement) |
+| `npm run photos:demo` | Prépare les portraits de démonstration (originaux dans `demo-photos/`, non commités) en JPEG et WebP de moins de 40 Ko |
+| `npm run db:seed-photo` | Envoie ces portraits dans le stockage « avis » du projet « dev » |
 | `npm run db:test` | Tests des règles d'accès (transaction annulée) |
 | `npm run db:types` | Régénère les types TypeScript de la base |
 | `npm run db:verifier-api` | Vérifie l'API vue par un visiteur anonyme |
@@ -102,7 +104,7 @@ affichée en français. Quand une langue est prête, l'ajouter à `ACTIVE_LOCALE
 
 ## Formulaire de déclaration (`/signaler`)
 
-Une question par écran, retour possible avec le bouton « Retour » du téléphone. Les réponses, la photo et le message vocal sont gardés dans le téléphone (localStorage et IndexedDB) jusqu'à la fin : une page rechargée reprend où on en était. La photo est réduite à 1080 px et compressée en JPEG dans le navigateur ; le message vocal est enregistré en Opus (Android) ou AAC (iPhone), 2 minutes au maximum.
+Une question par écran, retour possible avec le bouton « Retour » du téléphone. Les réponses, la photo et le message vocal sont gardés dans le téléphone (localStorage et IndexedDB) jusqu'à la fin : une page rechargée reprend où on en était. La photo vient en premier ; elle est réduite à 1280 px et compressée en JPEG dans le navigateur, qui signale (sans bloquer) une photo floue ou trop sombre. À la publication, le navigateur envoie aussi deux versions WebP (480 px pour la fiche, 240 px pour les cartes) ; sans photo, l'avis porte la mention « Photo à ajouter » ; le message vocal est enregistré en Opus (Android) ou AAC (iPhone), 2 minutes au maximum.
 
 À la fin, le déclarant confirme son numéro par un code SMS (Supabase Auth), puis la photo et le message vocal sont envoyés dans le stockage `avis` et l'avis est publié par la fonction `publier_avis` (3 avis au maximum par numéro et par jour, paramètre `limite_avis_par_jour`).
 

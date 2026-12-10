@@ -107,6 +107,8 @@
   "fiche": {
     "titreMeta": "{statut} : {nom}",
     "pasDePhoto": "Pas de photo",
+    "photoAAjouter": "Photo à ajouter",
+    "fictif": "Exemple fictif\u00a0: cette personne n'existe pas.",
     "vuPourLaDerniereFois": {
       "feminin": "Vue pour la dernière fois",
       "masculin": "Vu pour la dernière fois",
@@ -157,6 +159,7 @@
     "titreGeneral": "Numéros d'urgence"
   },
   "apercu": {
+    "fictif": "EXEMPLE FICTIF",
     "alt": "Avis : {nom}, {age}, {lieu}",
     "disparuLe": {
       "feminin": "Disparue le {date}",
@@ -218,10 +221,15 @@
     },
     "photo": {
       "question": "Avez-vous une photo récente de la personne ?",
-      "aide": "Une photo où l'on voit bien son visage. Elle sera visible par tous sur l'avis.",
-      "prendre": "Prendre une photo",
-      "choisir": "Choisir une photo",
-      "sansPhoto": "Continuer sans photo",
+      "aide": "Une photo où l'on voit bien son visage. Elle sera visible par tous sur l'avis. Sans photo, l'avis est publié avec la mention «\u00a0Photo à ajouter\u00a0».",
+      "prendre": "Prendre ou choisir une photo",
+      "sansPhoto": "Je n'ai pas de photo maintenant",
+      "defaut": {
+        "floue": "La photo semble floue. Voulez-vous en reprendre une\u00a0?",
+        "sombre": "La photo semble trop sombre. Voulez-vous en reprendre une\u00a0?"
+      },
+      "reprendre": "Reprendre une photo",
+      "garder": "Garder cette photo",
       "changer": "Changer de photo",
       "retirer": "Retirer la photo",
       "preparation": "Préparation de la photo…",

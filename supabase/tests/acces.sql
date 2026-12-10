@@ -304,6 +304,33 @@ begin
     'erreur:P0002');
   perform pg_temp.verifier('temoin', 'ne lit pas la limite (paramètre interne)',
     'select count(*) from public.parametres where cle = ''limite_avis_par_jour''', '0');
+
+  -- Versions réduites de la photo : notées seulement si les deux WebP ont été envoyés.
+  insert into storage.objects (bucket_id, name, owner_id)
+  select 'avis', (select id from acteurs where nom = 'temoin') || f, (select id from acteurs where nom = 'temoin')::text
+    from unnest(array['/b/photo.jpg', '/b/photo-480.webp']) f;
+  perform pg_temp.verifier('temoin', 'photo sans les deux versions réduites : photo_reduites faux',
+    replace(replace(publier, 'select public.publier_avis', 'select (public.publier_avis'),
+      'null, null)', 'null, ' || quote_literal((select id from acteurs where nom = 'temoin') || '/b/photo.jpg') || ')).photo_reduites::text'),
+    'false');
+  insert into storage.objects (bucket_id, name, owner_id)
+  values ('avis', (select id from acteurs where nom = 'temoin') || '/b/photo-240.webp', (select id from acteurs where nom = 'temoin')::text);
+  perform pg_temp.verifier('temoin', 'photo avec ses versions réduites : photo_reduites vrai',
+    replace(replace(publier, 'select public.publier_avis', 'select (public.publier_avis'),
+      'null, null)', 'null, ' || quote_literal((select id from acteurs where nom = 'temoin') || '/b/photo.jpg') || ')).photo_reduites::text'),
+    'true');
+end;
+$$;
+
+-- Avis fictifs : visibles comme tels, et personne ne peut changer la mention.
+do $$
+begin
+  perform pg_temp.verifier(null, 'anonyme : voit la mention « fictif » d''un avis de démonstration',
+    'select fictif::text from public.avis_affichage where id = ''a0000000-0000-4000-8000-000000000004''', 'true');
+  perform pg_temp.verifier('declarante', 'déclarante : ne peut pas retirer la mention « fictif »',
+    'update public.avis set fictif = false where id = ''a0000000-0000-4000-8000-000000000001''', 'erreur:42501');
+  perform pg_temp.verifier('declarante', 'déclarante : ne lit pas relance_photo_le d''un autre avis',
+    'select count(*) from public.avis_prive where declarant_id <> auth.uid()', '0');
 end;
 $$;
 

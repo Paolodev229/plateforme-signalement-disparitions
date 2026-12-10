@@ -13,7 +13,7 @@ export const TAG_AVIS = "avis";
 export const tagAvis = (code: string) => `avis-${code}`;
 
 const COLONNES_CARTE =
-  "id, code, nom_affiche, age, sexe, photo_path, commune_nom, disparu_le, statut, confiance, retrouve_le" as const;
+  "id, code, nom_affiche, age, sexe, photo_path, photo_reduites, commune_nom, disparu_le, statut, confiance, retrouve_le" as const;
 
 /** Même transformation que prive.normaliser côté base : minuscules, sans accents. */
 export function normaliser(texte: string) {
@@ -39,6 +39,25 @@ export async function listerAvis({ statut, recherche, limite }: { statut: Statut
   const { data, error } = await requete;
   if (error) throw new Error(`Lecture des avis impossible : ${error.message}`);
   return { avis: data.slice(0, limite), encore: data.length > limite };
+}
+
+/** La dernière personne retrouvée, si elle l'a été il y a moins de « jours » jours. */
+export async function dernierRetrouve(jours: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG_AVIS);
+
+  const depuis = new Date(Date.now() - jours * 86_400_000).toISOString();
+  const { data, error } = await createPublicClient()
+    .from("avis_affichage")
+    .select(COLONNES_CARTE)
+    .eq("statut", "retrouve")
+    .gte("retrouve_le", depuis)
+    .order("retrouve_le", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Lecture des avis impossible : ${error.message}`);
+  return data ?? undefined;
 }
 
 /** Un avis public par sa référence courte (BJ-0418). null s'il n'existe pas ou n'est plus en ligne. */

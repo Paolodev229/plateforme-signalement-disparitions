@@ -60,7 +60,8 @@ update public.profiles set role = 'commissariat', commissariat_id = 'c0000000-00
 -- --- Avis ----------------------------------------------------------------------
 insert into public.avis (
   id, nom_affiche, age, sexe, description, lieu_texte, departement, commune_id,
-  disparu_le, statut, confiance, commissariat_id, retrouve_le, verifie_le, created_at, photo_path
+  disparu_le, statut, confiance, commissariat_id, retrouve_le, verifie_le, created_at, photo_path,
+  photo_reduites, fictif
 )
 select v.id::uuid, v.nom, v.age, v.sexe::public.sexe, v.description, v.lieu, c.departement, c.id,
        now() - v.disparu, v.statut::public.statut_avis, v.confiance::public.niveau_confiance,
@@ -68,43 +69,45 @@ select v.id::uuid, v.nom, v.age, v.sexe::public.sexe, v.description, v.lieu, c.d
        case when v.statut = 'retrouve' then now() - v.disparu + interval '2 days' end,
        case when v.confiance = 'verifie_police' then now() - v.disparu + interval '6 hours' end,
        now() - v.disparu + interval '3 hours',
-       -- Photo de test (image neutre, pas un visage), envoyée par « npm run db:seed-photo »
-       case when v.id in ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000005')
-            then 'de000000-0000-4000-8000-000000000001/demo/photo-test.jpg' end
+       -- Portraits générés par IA (personnes qui n'existent pas), envoyés par « npm run db:seed-photo ».
+       -- Même âge et même sexe que l'avis. Nafissatou reste sans photo (« Photo à ajouter »).
+       'de000000-0000-4000-8000-000000000001/demo/' || v.photo || '.jpg',
+       v.photo is not null,
+       true -- tous les avis de démonstration sont des exemples fictifs
 from (values
   ('a0000000-0000-4000-8000-000000000001', 'Mariam Soulé', 14, 'feminin',
    'Robe jaune à fleurs, sandales noires, cheveux tressés. Elle est partie acheter du pain et n''est pas rentrée.',
-   'Marché Dantokpa, entrée principale', 'Cotonou', interval '2 days', 'recherche', 'proche', null),
-  ('a0000000-0000-4000-8000-000000000002', 'Rodrigue Houngbédji', 9, 'masculin',
+   'Marché Dantokpa, entrée principale', 'Cotonou', interval '2 days', 'recherche', 'proche', null, 'fictif-ado-fille-14ans'),
+  ('a0000000-0000-4000-8000-000000000002', 'Rodrigue Houngbédji', 10, 'masculin',
    'Tee-shirt rouge, short bleu, sac d''école vert. Il parle fon et français.',
    'Carrefour de Godomey', 'Abomey-Calavi', interval '1 day', 'recherche', 'verifie_police',
-   'c0000000-0000-4000-8000-000000000002'),
-  ('a0000000-0000-4000-8000-000000000003', 'Grâce Akpovi', 23, 'feminin',
+   'c0000000-0000-4000-8000-000000000002', 'fictif-garcon-10ans'),
+  ('a0000000-0000-4000-8000-000000000003', 'Grâce Akpovi', 24, 'feminin',
    'Pantalon noir, chemisier blanc, téléphone éteint depuis mardi soir.',
    'Quartier Ouando, près de la pharmacie', 'Porto-Novo', interval '5 days', 'recherche', 'verification_demandee',
-   'c0000000-0000-4000-8000-000000000003'),
+   'c0000000-0000-4000-8000-000000000003', 'fictif-jeune-femme-24ans'),
   ('a0000000-0000-4000-8000-000000000004', 'Ismaël Bio Sika', 72, 'masculin',
    'Boubou blanc, bonnet gris, canne en bois. Il a des pertes de mémoire.',
-   'Gare routière', 'Parakou', interval '3 days', 'recherche', 'proche', null),
-  ('a0000000-0000-4000-8000-000000000005', 'Bernadette Zinsou', 45, 'feminin',
+   'Gare routière', 'Parakou', interval '3 days', 'recherche', 'proche', null, 'fictif-homme-72ans'),
+  ('a0000000-0000-4000-8000-000000000005', 'Bernadette Zinsou', 30, 'feminin',
    'Pagne bleu et blanc, foulard rouge.',
-   'Route de Bohicon à Abomey', 'Bohicon', interval '6 days', 'retrouve', 'proche', null),
+   'Route de Bohicon à Abomey', 'Bohicon', interval '6 days', 'retrouve', 'proche', null, 'fictif-femme-30ans'),
   ('a0000000-0000-4000-8000-000000000006', 'Samuel Dossou', 16, 'masculin',
    'Maillot de football jaune, jean, baskets blanches.',
-   'Plage de Ouidah, route des Esclaves', 'Ouidah', interval '20 hours', 'recherche', 'proche', null),
-  ('a0000000-0000-4000-8000-000000000007', 'Aïcha Mama', 6, 'feminin',
+   'Plage de Ouidah, route des Esclaves', 'Ouidah', interval '20 hours', 'recherche', 'proche', null, 'fictif-ado-garcon-16ans'),
+  ('a0000000-0000-4000-8000-000000000007', 'Aïcha Mama', 8, 'feminin',
    'Robe rose, boucles d''oreilles dorées. Elle répond à « Ayi ».',
-   'Marché central', 'Djougou', interval '8 hours', 'recherche', 'proche', null),
-  ('a0000000-0000-4000-8000-000000000008', 'Fiacre Gbaguidi', 31, 'masculin',
+   'Marché central', 'Djougou', interval '8 hours', 'recherche', 'proche', null, 'fictif-fille-8ans'),
+  ('a0000000-0000-4000-8000-000000000008', 'Fiacre Gbaguidi', 35, 'masculin',
    'Chemise à carreaux, pantalon beige.',
-   'Centre-ville, près de la préfecture', 'Lokossa', interval '10 days', 'retrouve', 'proche', null),
+   'Centre-ville, près de la préfecture', 'Lokossa', interval '5 days', 'retrouve', 'proche', null, 'fictif-homme-35ans'),
   ('a0000000-0000-4000-8000-000000000009', 'Faux avis de test', 30, 'masculin',
    'Avis publié pour demander de l''argent : retiré par la modération.',
-   'Inconnu', 'Cotonou', interval '4 days', 'retire', 'proche', null),
+   'Inconnu', 'Cotonou', interval '4 days', 'retire', 'proche', null, null),
   ('a0000000-0000-4000-8000-000000000010', 'Nafissatou Yarou', 12, 'feminin',
    'Hijab vert, robe longue grise, sac en tissu.',
-   'Sortie de l''école primaire', 'Kandi', interval '30 hours', 'recherche', 'proche', null)
-) as v(id, nom, age, sexe, description, lieu, commune, disparu, statut, confiance, commissariat)
+   'Sortie de l''école primaire', 'Kandi', interval '30 hours', 'recherche', 'proche', null, null)
+) as v(id, nom, age, sexe, description, lieu, commune, disparu, statut, confiance, commissariat, photo)
 join public.communes c on c.nom = v.commune;
 
 insert into public.avis_prive (avis_id, declarant_id, lien_declarant)

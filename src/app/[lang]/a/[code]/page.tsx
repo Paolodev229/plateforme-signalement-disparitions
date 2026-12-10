@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, ChevronLeft, Clock, Flag, MapPin, MessageCircle, Share, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, Clock, Flag, FlaskConical, MapPin, MessageCircle, Share, ShieldCheck } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
 import { Avertissement } from "@/components/Avertissement";
 import { BadgeVerifie } from "@/components/BadgeVerifie";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/a/[code]">
   // WhatsApp et Facebook gardent un aperçu en cache par adresse d'image.
   const version = empreinte([
     avis.statut, avis.confiance, avis.photo_path, avis.nom_affiche, avis.age, avis.sexe,
-    avis.lieu_texte, avis.commune_nom, avis.disparu_le, avis.retrouve_le,
+    avis.lieu_texte, avis.commune_nom, avis.disparu_le, avis.retrouve_le, avis.fictif,
   ]);
   const image = {
     url: `/apercu/${avis.code}.png?v=${version}`,
@@ -118,10 +118,23 @@ function ContenuFiche({
 
   return (
     <main className="mx-auto max-w-xl pb-32">
+      {avis.fictif && (
+        <p className="flex items-center justify-center gap-2 bg-jaune px-4 py-2 text-center text-sm font-bold text-encre">
+          <FlaskConical aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.4} />
+          {t.fiche.fictif}
+        </p>
+      )}
       <article className="flex flex-col">
         {/* Photo en haut, boutons ronds et pastille de statut */}
         <div className="relative">
-          <PhotoAvis chemin={avis.photo_path} nom={nom} libelleSansPhoto={t.fiche.pasDePhoto} taille="bandeau" />
+          <PhotoAvis
+            chemin={avis.photo_path}
+            reduites={avis.photo_reduites}
+            nom={nom}
+            libelleSansPhoto={t.fiche.pasDePhoto}
+            mention={retrouve ? undefined : t.fiche.photoAAjouter}
+            taille="bandeau"
+          />
           <Link
             href="/"
             aria-label={t.fiche.retour}

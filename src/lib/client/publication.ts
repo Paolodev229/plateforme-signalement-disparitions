@@ -91,9 +91,14 @@ export async function publier(
       return chemin;
     };
     const typeAudio = audio?.type.split(";")[0] || "audio/webm";
+    // Versions réduites pour la fiche et les cartes (quelques dizaines de Ko en 3G).
+    // La base note leur présence (avis.photo_reduites) ; sans elles, le JPEG est affiché.
+    const reduites = photo ? await (await import("./photo")).versionsReduites(photo) : null;
     const [cheminPhoto, cheminAudio] = await Promise.all([
       photo ? envoyer(photo, "photo.jpg", "image/jpeg") : null,
       audio ? envoyer(audio, `message.${EXTENSIONS[typeAudio] ?? "webm"}`, typeAudio) : null,
+      reduites && envoyer(reduites.v480, "photo-480.webp", "image/webp"),
+      reduites && envoyer(reduites.v240, "photo-240.webp", "image/webp"),
     ]);
 
     const { data, error } = await sb.rpc("publier_avis", {
