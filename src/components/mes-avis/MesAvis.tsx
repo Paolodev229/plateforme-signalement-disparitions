@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ChevronRight,
   ExternalLink,
+  Flag,
   HeartHandshake,
   ImagePlus,
   LoaderCircle,
@@ -56,12 +57,10 @@ export function MesAvis({
   textes,
   lang,
   numeroPolice,
-  site,
 }: {
   textes: Textes;
   lang: Locale;
   numeroPolice: string;
-  site: string;
 }) {
   const { t, td } = textes;
   const [phase, setPhase] = useState<"chargement" | "telephone" | "code" | "liste">("chargement");
@@ -163,7 +162,6 @@ export function MesAvis({
         avis={choisi}
         textes={textes}
         lang={lang}
-        site={site}
         onRetour={() => (setOuvert(null), void charger())}
         onChange={charger}
       />
@@ -288,14 +286,12 @@ function Detail({
   avis,
   textes,
   lang,
-  site,
   onRetour,
   onChange,
 }: {
   avis: MonAvis;
   textes: Textes;
   lang: Locale;
-  site: string;
   onRetour: () => void;
   onChange: () => Promise<void>;
 }) {
@@ -313,14 +309,6 @@ function Detail({
     await onChange();
   };
 
-  const url = `${site}/a/${avis.code}`;
-  const partage = remplir(textes.partage[g(avis.sexe)], {
-    nom: avis.nom,
-    age: avis.age == null ? textes.personne.ageInconnu : remplir(textes.personne.age, { age: avis.age }),
-    date: dateCourte(avis.disparuLe, lang),
-    commune: avis.commune,
-    url,
-  });
   const enRecherche = avis.statut === "recherche";
 
   return (
@@ -351,7 +339,7 @@ function Detail({
           </Link>
           {enRecherche && (
             <a
-              href={lienWhatsapp(partage, "mes-avis", avis.code)}
+              href={lienWhatsapp("mes-avis", avis.code)}
               className="flex min-h-tap flex-1 items-center justify-center gap-2 rounded-sm bg-vert-teinte px-2 font-bold text-vert-fonce no-underline"
             >
               <Share aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.4} />
@@ -427,7 +415,56 @@ function Information({ info, t, lang }: { info: InformationRecue; t: T; lang: Lo
         </Bouton>
       )}
       {erreur && <MessageErreur id={`erreur-${info.id}`}>{t.erreur}</MessageErreur>}
+      <SignalerMessage info={info} t={t} />
     </article>
+  );
+}
+
+/** La famille signale un message (demande d'argent, menace) à la modération. */
+function SignalerMessage({ info, t }: { info: InformationRecue; t: T }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [etat, setEtat] = useState<"envoi" | "fait" | "erreur" | null>(null);
+  if (etat === "fait")
+    return (
+      <p role="status" className="flex items-center gap-2 text-sm font-bold text-vert-fonce">
+        <Flag aria-hidden="true" className="size-4 shrink-0" />
+        {t.signalerFait}
+      </p>
+    );
+  if (!ouvert)
+    return (
+      <button
+        type="button"
+        onClick={() => setOuvert(true)}
+        className="inline-flex min-h-tap items-center gap-2 self-start text-sm font-bold text-rouge-fonce underline"
+      >
+        <Flag aria-hidden="true" className="size-4 shrink-0" />
+        {t.signalerMessage}
+      </button>
+    );
+  const motifs = Object.entries(t.signalerMotifs) as [keyof typeof t.signalerMotifs, string][];
+  return (
+    <div className="flex flex-col gap-2 border-t border-trait pt-3">
+      <p className="font-bold">{t.signalerQuestion}</p>
+      {motifs.map(([motif, libelle]) => (
+        <Bouton
+          key={motif}
+          variante="secondaire"
+          disabled={etat === "envoi"}
+          onClick={async () => {
+            setEtat("envoi");
+            const r = await (await compte()).signalerInformation(info.id, motif);
+            setEtat(r.ok ? "fait" : "erreur");
+          }}
+        >
+          {libelle}
+        </Bouton>
+      ))}
+      <Bouton variante="discret" onClick={() => (setOuvert(false), setEtat(null))}>
+        {t.annuler}
+      </Bouton>
+      {etat === "erreur" && <MessageErreur id={`erreur-signal-${info.id}`}>{t.erreur}</MessageErreur>}
+    </div>
   );
 }
 
@@ -506,11 +543,13 @@ function Verification({ avis, textes, onFait }: { avis: MonAvis; textes: Textes;
         >
           {t.verifChoisir}
         </Bouton>
+      ) : liste.length === 0 ? (
+        <p className="rounded-md bg-fond p-3">{t.verifAucun}</p>
       ) : (
         <>
           <div role="radiogroup" aria-label={t.verifChoisir} className="flex flex-col gap-2">
             {liste.map((c) => (
-              <Bouton key={c.id} variante="choix" role="radio" aria-checked={choix === c.id} aria-pressed={choix === c.id} onClick={() => setChoix(c.id)}>
+              <Bouton key={c.id} variante="choix" role="radio" aria-checked={choix === c.id} onClick={() => setChoix(c.id)}>
                 <span className="flex flex-col">
                   <span>{c.nom}</span>
                   <span className="text-sm font-normal text-gris">{c.commune}</span>

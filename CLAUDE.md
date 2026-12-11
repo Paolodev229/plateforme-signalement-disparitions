@@ -157,3 +157,15 @@ Chaque étape se termine par une démo et attend la validation avant la suivante
 - **Mesure d'audience** : entièrement côté serveur (`src/lib/mesure.ts`), 0 Ko de JavaScript. Pages vues comptées dans le proxy (chargements complets de page seulement), `avis_publie` dans `annoncerPublication`, `partage_whatsapp` via la redirection `/partage` (destination toujours `wa.me`). Visiteur = empreinte du jour (sel + jour + IP + navigateur), IP jamais transmise, pas de profil PostHog. Rien n'est envoyé sans `NEXT_PUBLIC_POSTHOG_KEY`.
 - **Polices** : fichiers allégés (sans « hinting ») avec fontTools, ~39 Ko préchargés par page au lieu de ~55. Préconnexion au stockage Supabase dans l'en-tête HTTP.
 - **Mise en forme** : pas de Prettier dans le projet (lignes longues écrites à la main) : ne pas lancer `prettier --write`.
+
+## Décisions validées (11 décembre 2026, corrections de l'audit `audits/audit-2026-12-11.md`)
+
+- **Avis** : plus aucune modification directe (`update`) par le déclarant ; tout passe par les fonctions RPC. Un déclencheur refuse un chemin de fichier hors du dossier du déclarant, et la tâche `taches-fichiers` ne déplace que les fichiers de ce dossier (sauf avis fictifs).
+- **Profils et journal** : l'équipe ne lit plus `profiles.telephone` / `profiles.email` (numéros seulement par les fonctions journalisées) ; le journal n'est lisible que par l'équipe.
+- **Stockage** : un fichier déjà utilisé par un avis ne se remplace ni ne se supprime ; compte banni sans droit sur ses fichiers ; `limite_fichiers_par_jour` (30) ; fichiers orphelins de plus d'un jour supprimés par la tâche des fichiers (`fichiers_avis_orphelins`).
+- **Inscription** : crochet Auth `before_user_created` → `hook_avant_creation_compte` (adresses jetables refusées), actif en dev et en prod. CAPTCHA Turnstile prêt (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`), à activer quand le compte Cloudflare existe.
+- **Messages signalés** : la famille signale un message reçu (`signaler_information`) ; onglet « Messages signalés » en modération (`traiter_signalement_information`, blocage possible de l'auteur).
+- **Partage** : `/partage?source=…&code=…` écrit lui-même le message à partir de l'avis (plus de texte libre).
+- **En-têtes** : `next.config.ts` (anti-iframe, nosniff, Referrer-Policy, Permissions-Policy ; CSP complète en « report-only »).
+- **DNS** : `include:spf.brevo.com` dans le SPF ; CAA `letsencrypt.org`, `sectigo.com`, `comodoca.com`. DMARC reste `p=none` jusqu'à fin décembre 2026 (rapports à relire), puis `quarantine`.
+- **Prod** : le compte du porteur de projet est administrateur.

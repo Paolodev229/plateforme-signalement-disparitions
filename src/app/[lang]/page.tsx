@@ -12,7 +12,7 @@ import { SignatureDrapeau } from "@/components/SignatureDrapeau";
 import { TempsRelatif } from "@/components/TempsRelatif";
 import { isActiveLocale, type Locale } from "@/i18n/config";
 import { format, getDictionary, type Dictionary } from "@/i18n/get-dictionary";
-import { dernierRetrouve, listerAvis, urlAvis, type StatutPublic } from "@/lib/avis";
+import { dernierRetrouve, listerAvis, type StatutPublic } from "@/lib/avis";
 import { dateCourte, genre, heure } from "@/lib/format";
 
 const PAR_PAGE = 20;
@@ -150,13 +150,6 @@ function CarteAlerte({ avis, t, lang }: { avis: Carte; t: Dictionary; lang: Loca
   const nom = avis.nom_affiche!;
   const nomAge = avis.age == null ? nom : `${nom}, ${format(t.personne.age, { age: avis.age }).replace(" ", "\u00a0")}`;
   const enfant = avis.age != null && avis.age < 18;
-  const partage = format(t.partage.recherche[g], {
-    nom,
-    age: avis.age == null ? t.personne.ageInconnu : format(t.personne.age, { age: avis.age }),
-    date: dateCourte(avis.disparu_le!, lang),
-    commune: avis.commune_nom!,
-    url: urlAvis(avis.code!),
-  });
 
   return (
     <section aria-labelledby="alerte-nom" className="flex flex-col gap-3.5 rounded-xl bg-encre p-4 text-surface">
@@ -203,7 +196,7 @@ function CarteAlerte({ avis, t, lang }: { avis: Carte; t: Dictionary; lang: Loca
           {t.accueil.jaiUneInfo}
         </Link>
         <a
-          href={lienWhatsapp(partage, "accueil", avis.code!)}
+          href={lienWhatsapp("accueil", avis.code!)}
           className="flex min-h-tap flex-1 items-center justify-center gap-2 rounded-sm bg-surface/12 px-2 font-bold text-surface no-underline"
         >
           <Share aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.4} />

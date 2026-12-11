@@ -6,7 +6,6 @@ import { MesAvis } from "@/components/mes-avis/MesAvis";
 import { isActiveLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { numerosUrgence } from "@/lib/parametres";
-import { urlSite } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/mes-avis">): Promise<Metadata> {
   const { lang } = await params;
@@ -40,7 +39,6 @@ export default async function Page({ params }: PageProps<"/[lang]/mes-avis">) {
           }}
           lang={lang}
           numeroPolice={numeros.police}
-          site={urlSite()}
         />
       </main>
       <BarreNavigation t={t} actuelle="mes-avis" />

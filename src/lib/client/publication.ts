@@ -36,7 +36,7 @@ function erreurAuth(e: { status?: number; code?: string; message?: string }): Er
   if (e.code === "otp_expired" || e.code === "invalid_credentials" || e.status === 403) return "codeInvalide";
   if (e.status === 503 || e.code === "phone_provider_disabled" || e.code === "sms_send_failed") return "smsIndisponible";
   if (e.code === "user_banned") return "compteBloque";
-  if (e.code === "email_address_invalid") return "emailRefuse";
+  if (e.code === "email_address_invalid" || /jetable/i.test(e.message ?? "")) return "emailRefuse";
   if (e.status === 0 || e.message?.includes("fetch")) return "reseau";
   return "inconnue";
 }
@@ -53,14 +53,16 @@ export async function dejaConnecte(identifiant: string) {
 /** Code par SMS, ou par e-mail si l'identifiant est une adresse. */
 export async function envoyerCode(identifiant: string): Promise<Resultat> {
   try {
+    const { jetonCaptcha } = await import("./captcha");
+    const captchaToken = await jetonCaptcha();
     const { error } = identifiant.includes("@")
       ? await supabase().auth.signInWithOtp({
           email: identifiant,
-          options: { shouldCreateUser: true },
+          options: { shouldCreateUser: true, captchaToken },
         })
       : await supabase().auth.signInWithOtp({
           phone: identifiant,
-          options: { channel: "sms" },
+          options: { channel: "sms", captchaToken },
         });
     return error
       ? { ok: false, erreur: erreurAuth(error), detail: error.message }

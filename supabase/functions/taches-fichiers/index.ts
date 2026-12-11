@@ -6,7 +6,9 @@
 //   dans le stockage privé « archives », lisible par la modération ;
 // - restaurer : avis remis en ligne → retour dans le stockage public « avis » ;
 // - retirer_photo_retrouve : 7 jours après « retrouvé », la photo publique va aux archives.
-// Rien n'est supprimé. La clé de service ne quitte jamais Supabase.
+// Seul un fichier rangé dans le dossier du déclarant de l'avis est déplacé.
+// Ensuite, les fichiers orphelins (publication abandonnée depuis plus d'un jour)
+// du stockage « avis » sont supprimés. La clé de service ne quitte jamais Supabase.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const MAX_TENTATIVES = 5;
@@ -21,6 +23,8 @@ type Avis = {
   photo_path: string | null;
   photo_reduites: boolean;
   description_audio_path: string | null;
+  fictif: boolean;
+  avis_prive: { declarant_id: string } | null;
 };
 
 /** Photo, versions réduites et, si demandé, message vocal d'un avis. */
@@ -34,6 +38,10 @@ function fichiers(a: Avis, avecAudio: boolean) {
     }
   }
   if (avecAudio && a.description_audio_path) liste.push(a.description_audio_path);
+  // Un fichier hors du dossier du déclarant n'appartient pas à cet avis : on n'y touche pas.
+  // (Les avis de démonstration partagent un seul dossier de photos.)
+  const dossier = a.avis_prive?.declarant_id;
+  if (!a.fictif && liste.some((c) => c.split("/")[0] !== dossier)) throw new Error("Fichier hors du dossier du déclarant");
   return liste;
 }
 
@@ -55,7 +63,7 @@ Deno.serve(async (req) => {
 
   const { data: taches, error } = await sb
     .from("taches_fichiers")
-    .select("id, tache, tentatives, avis:avis(id, photo_path, photo_reduites, description_audio_path)")
+    .select("id, tache, tentatives, avis:avis(id, photo_path, photo_reduites, description_audio_path, fictif, avis_prive(declarant_id))")
     .is("fait_le", null)
     .is("annule_le", null)
     .lte("a_faire_le", new Date().toISOString())
@@ -89,5 +97,9 @@ Deno.serve(async (req) => {
       bilan.erreurs++;
     }
   }
-  return Response.json(bilan);
+  // Fichiers envoyés pour une publication qui n'a jamais abouti.
+  const { data: orphelins } = await sb.rpc("fichiers_avis_orphelins", { p_limite: 100 });
+  const noms = (orphelins ?? []) as string[];
+  const { error: purge } = noms.length ? await sb.storage.from("avis").remove(noms) : { error: null };
+  return Response.json({ ...bilan, orphelins: purge ? `erreur : ${purge.message}` : noms.length });
 });

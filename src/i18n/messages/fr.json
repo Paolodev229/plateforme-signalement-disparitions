@@ -530,7 +530,16 @@
     "erreur": "Un problème est survenu. Réessayez dans un instant.",
     "reseau": "Pas de connexion internet. Vérifiez votre connexion et réessayez.",
     "connexionTitreEmail": "Confirmez votre adresse e-mail pour voir vos avis",
-    "connexionAideEmail": "Utilisez l'adresse e-mail avec laquelle vous avez publié l'avis. Vous allez recevoir un code par e-mail."
+    "connexionAideEmail": "Utilisez l'adresse e-mail avec laquelle vous avez publié l'avis. Vous allez recevoir un code par e-mail.",
+    "signalerMessage": "Signaler ce message",
+    "signalerQuestion": "Pourquoi signalez-vous ce message ?",
+    "signalerMotifs": {
+      "demande_argent": "Il demande de l'argent",
+      "harcelement": "Menace ou harcèlement",
+      "autre": "Autre problème"
+    },
+    "signalerFait": "Message signalé. L'équipe de modération va le regarder.",
+    "verifAucun": "Aucun commissariat n'est encore inscrit sur la plateforme. Réessayez plus tard."
   },
   "interne": {
     "connexionAide": "Espace réservé à l'équipe de modération et aux commissariats. Confirmez votre numéro : vous allez recevoir un code par SMS.",
@@ -562,7 +571,8 @@
     "connexionTitre": "Modération : confirmez votre numéro",
     "onglets": {
       "file": "Signalements",
-      "retires": "Avis retirés"
+      "retires": "Avis retirés",
+      "messages": "Messages signalés"
     },
     "aucun": "Aucun signalement en attente.",
     "nombre": {
@@ -589,7 +599,18 @@
     "remettreFait": "Avis remis en ligne.",
     "aucunRetire": "Aucun avis retiré.",
     "photoArchivee": "Photo aux archives (non publique)",
-    "connexionTitreEmail": "Modération : confirmez votre adresse e-mail"
+    "connexionTitreEmail": "Modération : confirmez votre adresse e-mail",
+    "messages": {
+      "aucun": "Aucun message signalé par une famille.",
+      "titre": "Message reçu par la famille de {nom} ({code})",
+      "envoyeLe": "Envoyé le {date}",
+      "audio": "Le message contient aussi un enregistrement vocal.",
+      "commentaire": "Commentaire de la famille :",
+      "classer": "Classer",
+      "transmettre": "Transmettre à l'INF",
+      "bannir": "Bloquer aussi le compte de l'auteur du message",
+      "bannirAide": "Il ne pourra plus publier, ni envoyer d'information."
+    }
   },
   "commissariat": {
     "titrePage": "Commissariat",

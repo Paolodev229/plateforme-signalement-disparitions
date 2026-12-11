@@ -131,7 +131,7 @@ export function mesAvis(): Promise<Resultat<MonAvis[]>> {
         creeLe: a.created_at,
       }))
       .sort((x, y) => y.creeLe.localeCompare(x.creeLe))
-      .map(({ creeLe: _, ...a }) => a);
+      .map(({ creeLe, ...a }) => (void creeLe, a));
     return { ok: true, valeur: liste };
   });
 }
@@ -186,6 +186,14 @@ export function telephoneTemoin(informationId: string): Promise<Resultat<string>
   return attraper<string>(async () => {
     const { data, error } = await supabase().rpc("telephone_temoin", { p_information: informationId });
     return error || !data ? { ok: false, erreur: erreurBase(error ?? {}), detail: error?.message } : { ok: true, valeur: data };
+  });
+}
+
+/** La famille signale un message reçu (demande d'argent, menace…) à la modération. */
+export function signalerInformation(informationId: string, motif: MotifSignalement): Promise<Resultat> {
+  return attraper(async () => {
+    const { error } = await supabase().rpc("signaler_information", { p_information: informationId, p_motif: motif });
+    return error ? { ok: false, erreur: erreurBase(error), detail: error.message } : { ok: true };
   });
 }
 

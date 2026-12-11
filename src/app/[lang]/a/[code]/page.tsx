@@ -12,7 +12,7 @@ import { TempsRelatif } from "@/components/TempsRelatif";
 import { Urgence } from "@/components/Urgence";
 import { OG_LOCALE, isActiveLocale, type Locale } from "@/i18n/config";
 import { format, getDictionary, type Dictionary } from "@/i18n/get-dictionary";
-import { avisParCode, codesRecents, normaliserCode, urlAvis, urlMedia, type AvisAffiche } from "@/lib/avis";
+import { avisParCode, codesRecents, normaliserCode, urlMedia, type AvisAffiche } from "@/lib/avis";
 import { numerosUrgence } from "@/lib/parametres";
 import { TAILLE_APERCU } from "@/og/affiche";
 import { agePersonne, dateCourte, dateLongue, genre, heure } from "@/lib/format";
@@ -103,19 +103,9 @@ function ContenuFiche({
   const retrouve = avis.statut === "retrouve";
   const statut = t.statut[retrouve ? "retrouve" : "recherche"][g];
   const nom = avis.nom_affiche!;
-  const url = urlAvis(avis.code!);
   const ageTexte = agePersonne(t, avis.age, avis.sexe);
 
-  const texteDePartage = retrouve
-    ? format(t.partage.retrouve[g], { nom, url })
-    : format(t.partage.recherche[g], {
-        nom,
-        age: avis.age == null ? t.personne.ageInconnu : format(t.personne.age, { age: avis.age }),
-        date: dateCourte(avis.disparu_le!, lang),
-        commune: avis.commune_nom!,
-        url,
-      });
-  const lienWhatsapp = lienPartage(texteDePartage, "fiche", avis.code!);
+  const lienWhatsapp = lienPartage("fiche", avis.code!);
 
   return (
     <main className="mx-auto max-w-xl pb-32">

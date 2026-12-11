@@ -118,6 +118,7 @@ export function fileSignalements(): Promise<Resultat<DossierModeration[]>> {
       .from("signalements")
       .select(`id, motif, commentaire, created_at, avis:avis!inner(${COLONNES_AVIS})`)
       .eq("statut", "nouveau")
+      .is("information_id", null)
       .order("created_at");
     if (error) return { ok: false, erreur: erreurBase(error), detail: error.message };
     const parAvis = new Map<string, { avis: LigneAvis; signalements: Signalement[] }>();
@@ -134,6 +135,71 @@ export function fileSignalements(): Promise<Resultat<DossierModeration[]>> {
     );
     const avis = await avecFichiers(dossiers.map((d) => d.avis));
     return { ok: true, valeur: dossiers.map((d, i) => ({ avis: avis[i], signalements: d.signalements })) };
+  });
+}
+
+export type MessageSignale = {
+  id: string;
+  motif: Enums["motif_signalement"];
+  commentaire: string | null;
+  recuLe: string;
+  avisCode: string;
+  avisNom: string;
+  texte: string | null;
+  lieu: string | null;
+  audio: boolean;
+  envoyeLe: string;
+};
+
+/** Messages de témoins signalés par une famille (arnaque, menace), les plus anciens d'abord. */
+export function messagesSignales(): Promise<Resultat<MessageSignale[]>> {
+  return attraper<MessageSignale[]>(async () => {
+    const { data, error } = await supabase()
+      .from("signalements")
+      .select(
+        "id, motif, commentaire, created_at, avis:avis!inner(code, nom_affiche), information:informations!inner(texte, lieu_texte, audio_path, created_at)",
+      )
+      .eq("statut", "nouveau")
+      .not("information_id", "is", null)
+      .order("created_at");
+    if (error) return { ok: false, erreur: erreurBase(error), detail: error.message };
+    return {
+      ok: true,
+      valeur: (data ?? []).map((s) => {
+        const avis = s.avis as unknown as { code: string; nom_affiche: string };
+        const info = s.information as unknown as { texte: string | null; lieu_texte: string | null; audio_path: string | null; created_at: string };
+        return {
+          id: s.id,
+          motif: s.motif,
+          commentaire: s.commentaire,
+          recuLe: s.created_at,
+          avisCode: avis.code,
+          avisNom: avis.nom_affiche,
+          texte: info.texte,
+          lieu: info.lieu_texte,
+          audio: !!info.audio_path,
+          envoyeLe: info.created_at,
+        };
+      }),
+    };
+  });
+}
+
+/** Décision sur un message signalé : classer ou transmettre à l'INF, et bloquer son auteur si besoin. */
+export function traiterMessage(
+  signalementId: string,
+  decision: "garde_en_ligne" | "transmis_inf",
+  bannir: boolean,
+  motif: string,
+): Promise<Resultat> {
+  return attraper(async () => {
+    const { error } = await supabase().rpc("traiter_signalement_information", {
+      p_signalement: signalementId,
+      p_decision: decision,
+      p_bannir_auteur: bannir,
+      p_motif: motif.trim() || undefined,
+    });
+    return error ? { ok: false, erreur: erreurBase(error), detail: error.message } : { ok: true };
   });
 }
 

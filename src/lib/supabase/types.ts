@@ -476,6 +476,7 @@ export type Database = {
           commentaire: string | null
           created_at: string
           id: string
+          information_id: string | null
           motif: Database["public"]["Enums"]["motif_signalement"]
           statut: Database["public"]["Enums"]["statut_signalement"]
           traite_le: string | null
@@ -488,6 +489,7 @@ export type Database = {
           commentaire?: string | null
           created_at?: string
           id?: string
+          information_id?: string | null
           motif: Database["public"]["Enums"]["motif_signalement"]
           statut?: Database["public"]["Enums"]["statut_signalement"]
           traite_le?: string | null
@@ -499,6 +501,7 @@ export type Database = {
           commentaire?: string | null
           created_at?: string
           id?: string
+          information_id?: string | null
           motif?: Database["public"]["Enums"]["motif_signalement"]
           statut?: Database["public"]["Enums"]["statut_signalement"]
           traite_le?: string | null
@@ -524,6 +527,13 @@ export type Database = {
             columns: ["avis_id"]
             isOneToOne: false
             referencedRelation: "avis_affichage"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signalements_information_id_fkey"
+            columns: ["information_id"]
+            isOneToOne: false
+            referencedRelation: "informations"
             referencedColumns: ["id"]
           },
           {
@@ -648,6 +658,11 @@ export type Database = {
         Returns: undefined
       }
       envoyer_sms: { Args: { evenement: Json }; Returns: Json }
+      fichiers_avis_orphelins: {
+        Args: { p_limite?: number }
+        Returns: string[]
+      }
+      hook_avant_creation_compte: { Args: { event: Json }; Returns: Json }
       marquer_retrouve: { Args: { p_avis: string }; Returns: undefined }
       publier_avis: {
         Args: {
@@ -708,11 +723,28 @@ export type Database = {
         Args: { p_avis: string; p_motif: string }
         Returns: undefined
       }
+      signaler_information: {
+        Args: {
+          p_commentaire?: string
+          p_information: string
+          p_motif: Database["public"]["Enums"]["motif_signalement"]
+        }
+        Returns: undefined
+      }
       telephone_declarant: { Args: { p_avis: string }; Returns: string }
       telephone_temoin: { Args: { p_information: string }; Returns: string }
       traiter_signalement: {
         Args: {
           p_bannir_declarant?: boolean
+          p_decision: Database["public"]["Enums"]["statut_signalement"]
+          p_motif?: string
+          p_signalement: string
+        }
+        Returns: undefined
+      }
+      traiter_signalement_information: {
+        Args: {
+          p_bannir_auteur?: boolean
           p_decision: Database["public"]["Enums"]["statut_signalement"]
           p_motif?: string
           p_signalement: string

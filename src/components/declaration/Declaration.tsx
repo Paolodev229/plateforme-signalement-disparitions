@@ -2,7 +2,7 @@
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, MessageSquare, Phone, Play, RotateCcw, Send } from "lucide-react";
+import { CalendarDays, Phone, Play, RotateCcw } from "lucide-react";
 import { annoncerPublication } from "@/lib/actions/publication";
 import type { ErreurEnvoi } from "@/lib/client/publication";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -12,8 +12,6 @@ import {
   LIENS,
   LIMITES,
   jourBenin,
-  normaliserTelephone,
-  telephoneLisible,
   verifierAge,
   verifierDate,
   verifierDescription,

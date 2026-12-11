@@ -350,6 +350,11 @@
       "send_sms": {
         "enabled": true,
         "uri": "pg-functions://postgres/public/envoyer_sms"
+      },
+      // Refuse les adresses e-mail jetables à l'inscription (audit du 11 décembre 2026).
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/hook_avant_creation_compte"
       }
     },
 

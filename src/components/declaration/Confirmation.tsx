@@ -113,7 +113,7 @@ export default function Confirmation({
 
         <div className="flex flex-col gap-2.5">
           <a
-            href={lienWhatsapp(message, "confirmation", code)}
+            href={lienWhatsapp("confirmation", code)}
             className="inline-flex min-h-bouton items-center justify-center gap-2.5 rounded-md bg-surface px-5 text-lg font-bold text-encre no-underline"
           >
             <MessageSquare aria-hidden="true" className="size-6 shrink-0" strokeWidth={2.25} />

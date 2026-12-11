@@ -111,7 +111,7 @@ begin
     'insert into public.signalements (avis_id, motif) values (' || pg_temp.a(1) || ', ''faux_avis'')', 'lignes:1');
   perform pg_temp.verifier('temoin', 'lit ses signalements seulement', 'select count(*) from public.signalements', '2');
   perform pg_temp.verifier('temoin', 'ne modifie pas l''avis d''un autre',
-    'update public.avis set nom_affiche = ''X'' where id = ' || pg_temp.a(1), 'lignes:0');
+    'update public.avis set nom_affiche = ''X'' where id = ' || pg_temp.a(1), 'erreur:42501');
   perform pg_temp.verifier('temoin', 'ne change pas le statut',
     'update public.avis set statut = ''retire'' where id = ' || pg_temp.a(1), 'erreur:42501');
   perform pg_temp.verifier('temoin', 'ne marque pas « retrouvé » l''avis d''un autre',
@@ -130,12 +130,12 @@ begin
 
   -- ---------------------------------------------------------------- Déclarante
   perform pg_temp.verifier('declarante', 'voit ses 4 liens avis-déclarant', 'select count(*) from public.avis_prive', '4');
-  perform pg_temp.verifier('declarante', 'modifie la description de son avis',
-    'update public.avis set description = ''Robe jaune, sandales noires'' where id = ' || pg_temp.a(1), 'lignes:1');
+  perform pg_temp.verifier('declarante', 'ne modifie pas son avis directement (fonctions seulement)',
+    'update public.avis set description = ''Robe jaune, sandales noires'' where id = ' || pg_temp.a(1), 'erreur:42501');
+  perform pg_temp.verifier('declarante', 'ne change pas le chemin de la photo de son avis',
+    'update public.avis set photo_path = ''de000000-0000-4000-8000-000000000002/x/photo.jpg'' where id = ' || pg_temp.a(1), 'erreur:42501');
   perform pg_temp.verifier('declarante', 'ne modifie pas l''avis d''un autre',
-    'update public.avis set description = ''x'' where id = ' || pg_temp.a(6), 'lignes:0');
-  perform pg_temp.verifier('declarante', 'ne modifie pas un avis déjà retrouvé',
-    'update public.avis set description = ''x'' where id = ' || pg_temp.a(8), 'lignes:0');
+    'update public.avis set description = ''x'' where id = ' || pg_temp.a(6), 'erreur:42501');
   perform pg_temp.verifier('declarante', 'ne retire pas son avis par une modification',
     'update public.avis set statut = ''retire'' where id = ' || pg_temp.a(1), 'erreur:42501');
   perform pg_temp.verifier('declarante', 'ne se donne pas le badge police',
@@ -158,8 +158,8 @@ begin
     'select public.demander_verification(' || pg_temp.a(1) || ', ''c0000000-0000-4000-8000-000000000001'')', 'lignes:1');
   perform pg_temp.verifier('declarante', 'ne valide pas elle-même',
     'select public.valider_verification(' || pg_temp.a(3) || ')', 'erreur:42501');
-  perform pg_temp.verifier('declarante', 'lit le journal de son avis',
-    'select count(*) from public.journal where avis_id = ' || pg_temp.a(2), '3');
+  perform pg_temp.verifier('declarante', 'ne lit pas le journal (équipe seulement)',
+    'select count(*) from public.journal where avis_id = ' || pg_temp.a(2), '0');
   perform pg_temp.verifier('declarante', 'ne lit pas le journal des autres',
     'select count(*) from public.journal where avis_id = ' || pg_temp.a(6), '0');
   perform pg_temp.verifier('declarante', 'ne lit pas les signalements', 'select count(*) from public.signalements', '0');
@@ -220,7 +220,7 @@ begin
   perform pg_temp.verifier(null, 'ne modifie pas les paramètres',
     'update public.parametres set valeur = ''"999"'' where cle = ''numero_police''', 'erreur:42501');
   perform pg_temp.verifier(null, 'ne lit pas la file des fichiers', 'select count(*) from public.taches_fichiers', 'erreur:42501');
-  perform pg_temp.verifier('moderatrice', 'lit tous les paramètres', 'select count(*) from public.parametres', '6');
+  perform pg_temp.verifier('moderatrice', 'lit tous les paramètres', 'select count(*) from public.parametres', '7');
   perform pg_temp.verifier('moderatrice', 'ne lit pas la file des fichiers (tâche serveur seulement)',
     'select count(*) from public.taches_fichiers', 'erreur:42501');
   perform pg_temp.verifier('temoin', 'un nouvel avis est « signalé par un proche »',
@@ -244,20 +244,7 @@ begin
   perform pg_temp.verifier('banni', 'n''envoie pas de fichier',
     'insert into storage.objects (bucket_id, name) values (''avis'', ' || pg_temp.u('banni') || ' || ''/x/photo.jpg'')', 'erreur:42501');
   perform pg_temp.verifier('banni', 'ne modifie pas son ancien avis',
-    'update public.avis set description = ''x'' where id = ' || pg_temp.a(9), 'lignes:0');
-end;
-$$;
-
--- Le journal enregistre une modification faite par la déclarante.
-do $$
-begin
-  perform set_config('request.jwt.claims', '{"sub": "de000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
-  set local role authenticated;
-  update public.avis set lieu_texte = 'Marché Dantokpa, côté tissus' where id = 'a0000000-0000-4000-8000-000000000001';
-  reset role;
-  insert into resultats (acteur, test, attendu, obtenu, ok)
-  select 'declarante', 'sa modification est inscrite au journal', '1', count(*)::text, count(*) = 1
-  from public.journal where avis_id = 'a0000000-0000-4000-8000-000000000001' and action = 'modification';
+    'update public.avis set description = ''x'' where id = ' || pg_temp.a(9), 'erreur:42501');
 end;
 $$;
 
@@ -265,6 +252,7 @@ $$;
 -- « retrouvé » planifie le retrait de la photo après le délai.
 do $$
 begin
+  perform set_config('request.jwt.claims', '', true);
   update public.avis set photo_path = 'de000000-0000-4000-8000-000000000001/a1/photo.jpg'
    where id in ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000006');
   perform set_config('request.jwt.claims', '{"sub": "de000000-0000-4000-8000-000000000004", "role": "authenticated"}', true);
@@ -410,8 +398,16 @@ declare
     'littoral', (select id from public.communes where nom = 'Cotonou'), now() - interval '2 hours', 'parent',
     'Robe verte', null, null $q$;
 begin
-  perform pg_temp.verifier('par_email', 'profil créé avec l''e-mail en minuscules',
-    'select email from public.profiles where id = ''de000000-0000-4000-8000-0000000000e1''', 'famille.test@exemple.bj');
+  insert into resultats (acteur, test, attendu, obtenu, ok)
+  select 'postgres', 'profil créé avec l''e-mail en minuscules', 'famille.test@exemple.bj', email,
+         email = 'famille.test@exemple.bj'
+    from public.profiles where id = 'de000000-0000-4000-8000-0000000000e1';
+  perform pg_temp.verifier('moderatrice', 'la modération ne lit pas l''e-mail des profils',
+    'select email from public.profiles limit 1', 'erreur:42501');
+  perform pg_temp.verifier('moderatrice', 'la modération ne lit pas le téléphone des profils',
+    'select telephone from public.profiles limit 1', 'erreur:42501');
+  perform pg_temp.verifier('par_email', 'lit son rôle',
+    'select role::text from public.profiles where id = auth.uid()', 'public');
   perform pg_temp.verifier('par_email', 'connexion par e-mail : publier sans numéro de contact est refusé',
     publier || ')', 'erreur:23514');
   perform pg_temp.verifier('par_email', 'connexion par e-mail : numéro de contact mal écrit refusé',
@@ -430,6 +426,60 @@ begin
   perform pg_temp.verifier('temoin', 'numéro de rappel avec accord accepté',
     'insert into public.informations (avis_id, texte, rappel_accepte, telephone_rappel) values (' || pg_temp.a(4) || ', ''Vu'', true, ''+2290197123456'')',
     'lignes:1');
+end;
+$$;
+
+-- Durcissement après l'audit : fichiers déjà publiés, limite de fichiers par jour,
+-- message signalé par la famille, adresses jetables, purge des orphelins.
+do $$
+declare
+  photo constant text := (select id from acteurs where nom = 'declarant2') || '/a0000000-0000-4000-8000-000000000010/photo.jpg';
+  info constant text := quote_literal((select id::text from public.informations
+    where avis_id = 'a0000000-0000-4000-8000-000000000002' order by created_at limit 1));
+begin
+  insert into storage.objects (bucket_id, name, owner_id)
+  values ('avis', replace(photo, 'photo.jpg', 'brouillon.jpg'), (select id from acteurs where nom = 'declarant2')::text);
+  perform set_config('request.jwt.claims', '{"sub": "de000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
+  perform public.ajouter_photo('a0000000-0000-4000-8000-000000000010', photo);
+  perform set_config('request.jwt.claims', '', true);
+
+  perform pg_temp.verifier('declarant2', 'ne remplace pas une photo déjà publiée',
+    format('update storage.objects set metadata = ''{}'' where bucket_id = ''avis'' and name = %L', photo), 'lignes:0');
+  perform pg_temp.verifier('declarant2', 'remplace un fichier non publié (nouvel essai d''envoi)',
+    format('update storage.objects set metadata = ''{}'' where bucket_id = ''avis'' and name = %L', replace(photo, 'photo.jpg', 'brouillon.jpg')), 'lignes:1');
+  perform pg_temp.verifier('banni', 'ne remplace pas ses fichiers',
+    'update storage.objects set metadata = ''{}'' where bucket_id = ''avis''', 'lignes:0');
+
+  update public.parametres set valeur = '0' where cle = 'limite_fichiers_par_jour';
+  perform pg_temp.verifier('temoin', 'fichier au-delà de la limite du jour refusé',
+    'insert into storage.objects (bucket_id, name) values (''avis'', ' || pg_temp.u('temoin') || ' || ''/z/photo.jpg'')', 'erreur:42501');
+  update public.parametres set valeur = '30' where cle = 'limite_fichiers_par_jour';
+
+  perform pg_temp.verifier('declarante', 'signale un message reçu sur son avis',
+    'select public.signaler_information(' || info || ', ''demande_argent'', ''Demande de l''''argent'')', 'lignes:1');
+  perform pg_temp.verifier('declarant2', 'ne signale pas le message d''un autre avis',
+    'select public.signaler_information(' || info || ', ''demande_argent'')', 'erreur:42501');
+  perform set_config('request.jwt.claims', '{"sub": "de000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
+  perform public.signaler_information(trim(both '''' from info)::uuid, 'demande_argent', null);
+  perform set_config('request.jwt.claims', '', true);
+  perform pg_temp.verifier('declarante', 'voit son signalement de message',
+    'select count(*) from public.signalements where information_id is not null', '1');
+  perform pg_temp.verifier('temoin', 'message signalé : décision refusée au public',
+    'select public.traiter_signalement_information((select id from public.signalements where information_id is not null), ''garde_en_ligne'')', 'erreur:42501');
+  perform pg_temp.verifier('moderatrice', 'message signalé : classé et auteur banni',
+    'select public.traiter_signalement_information((select id from public.signalements where information_id is not null), ''transmis_inf'', true, ''Arnaque'')', 'lignes:1');
+  perform pg_temp.verifier('moderatrice', 'la décision par avis ignore les messages signalés',
+    'select public.traiter_signalements_avis(' || pg_temp.a(2) || ', ''garde_en_ligne'')', 'erreur:P0002');
+
+  perform pg_temp.verifier('temoin', 'liste des fichiers orphelins réservée au serveur',
+    'select count(*) from public.fichiers_avis_orphelins()', 'erreur:42501');
+  insert into resultats (acteur, test, attendu, obtenu, ok)
+  select 'auth', 'adresse jetable refusée à l''inscription', 'refusée',
+         case when r ? 'error' then 'refusée' else 'acceptée' end, r ? 'error'
+    from (select public.hook_avant_creation_compte('{"user": {"email": "x@Yopmail.com"}}') r) h;
+  insert into resultats (acteur, test, attendu, obtenu, ok)
+  select 'auth', 'adresse ordinaire acceptée', '{}', r::text, r = '{}'::jsonb
+    from (select public.hook_avant_creation_compte('{"user": {"email": "famille@gmail.com"}}') r) h;
 end;
 $$;
 
